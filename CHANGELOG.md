@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.30
+
+- The README has pictures and answers to common questions. Nothing changed in the extension itself.
+
 ## 0.1.29
 
 - One product-specific word was removed from the built-in pronunciation list. You can add your own words in the settings.
