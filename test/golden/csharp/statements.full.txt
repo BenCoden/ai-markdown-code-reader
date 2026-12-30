@@ -1,0 +1,52 @@
+C# code block.
+Total equals a plus b.
+Count equals zero.
+Declare text, a string.
+Set total to zero.
+Add 5 to total.
+Subtract 5 from total.
+Multiply total by 2.
+Divide total by 2.
+Increment count.
+Decrement count.
+If total is greater than 5: Save, with order and true.
+Otherwise, if total equals 5: Stop.
+Otherwise: Do nothing.
+After the if.
+For each order in orders: If order Is Late: Skip to the next item.
+If order Is Last: Stop the loop.
+Send, with order.
+After the loop.
+Loop i from zero to n: Add, with i.
+After the loop.
+Loop i from 1 through n: Add, with i.
+After the loop.
+Loop: i equals n, while i is greater than zero, each time subtract 2 from i: Add, with i.
+After the loop.
+Loop forever: Wait.
+After the loop.
+While running: Tick.
+After the loop.
+Repeat, while more: Read.
+After the loop.
+Depending on status.
+When Open or New: Start.
+When Closed, if force: If locked: Leave the switch.
+Reopen.
+Otherwise: Stop.
+After the switch.
+Try: Load.
+If an I O Exception happens: Retry, with ex.
+If a Http Exception happens, and ex Code equals 404: Rethrow.
+If anything fails: Throw Argument Exception, 'Invalid id'.
+Finally: Close.
+After the try.
+Using conn, equals Open.
+Using file, equals Open: Write, with file.
+After the using.
+Locked on sync: Add, with 1.
+After the lock.
+Await repository Find Async, with id.
+Yield item.
+Stop yielding.
+Return order.

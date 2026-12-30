@@ -1,0 +1,11 @@
+XML code block.
+Values: Text: This and that less than those greater than these 'ones'.
+Data: Raw text: a less than b.
+Link: a link.
+I D: a G U I D.
+Path: Out Dir.
+Bound, with Text Binding Customer Name.
+Version: 13.0.3.
+Flag: true.
+Name: Order Service.
+Inside Mixed: Press. b: Save. now.

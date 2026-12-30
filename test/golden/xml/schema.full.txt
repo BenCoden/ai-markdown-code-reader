@@ -1,0 +1,1 @@
+XML code block. schema: Inside element, with name Order: Inside complex Type: Inside sequence: element, with name I D and type int. element, with name Name, type string and min Occurs 0.

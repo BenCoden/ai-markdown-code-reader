@@ -1,0 +1,5 @@
+XML code block.
+Grid, with Name Root: Inside Grid Row Definitions: Row Definition, with Height Auto.
+Row Definition, with Height star.
+After Grid Row Definitions.
+Button, with Content Save and Click On Save Click.

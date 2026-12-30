@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<Order xmlns="urn:shop" xmlns:x="urn:x" id="5" status="open">
+  <!-- Paid in full. -->
+  <Name>OwnerA</Name>
+  <x:Note />
+  <Empty></Empty>
+  <Item id="1" />
+  <Item id="2" />
+  <Item id="3" />
+  <Address type="home">
+    <Street>Main Street</Street>
+    <City>Denver</City>
+  </Address>
+  <Total>12.50</Total>
+  <!-- <Old>1</Old> -->
+</Order>

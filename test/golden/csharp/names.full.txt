@@ -1,0 +1,13 @@
+C# code block.
+Class Names.
+Field Get Order By I D, a string.
+Field X M L Parser, a string.
+Field Http Client, a string.
+Field repository, a string.
+Field Grid 1, an int.
+Field D T O, an Order D T O.
+Field database, an App database.
+Field orders, an I Order Service.
+Method Save Async.
+Set total to Grid 1.
+Größe In Cm equals café Größe.

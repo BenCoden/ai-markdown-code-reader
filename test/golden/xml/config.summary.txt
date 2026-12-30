@@ -1,0 +1,2 @@
+XML code block.
+Root configuration, with 4 children: app Settings, connection Strings, and 2 more.

@@ -1,0 +1,21 @@
+C# code block.
+Class Order Service.
+One constructor.
+Seven methods: Save, Get By I D Async, Find, Move, On Saved, Run Async, Get.
+Six properties.
+Four fields.
+One event.
+One indexer.
+Two operators.
+One finalizer.
+Class Admin.
+Class Shape.
+Class Cache.
+Interface I Order Service.
+One method: Save.
+Record Order D T O.
+Two properties.
+Struct Point.
+One field.
+Enum Status: Open, Closed.
+One delegate: Changed.

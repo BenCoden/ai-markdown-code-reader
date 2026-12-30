@@ -1,0 +1,7 @@
+<Grid x:Name="Root">
+  <Grid.RowDefinitions>
+    <RowDefinition Height="Auto" />
+    <RowDefinition Height="*" />
+  </Grid.RowDefinitions>
+  <Button Content="Save" Click="OnSaveClick" />
+</Grid>

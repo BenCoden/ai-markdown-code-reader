@@ -1,0 +1,168 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 2px 20px 10px;
+  font-family: var(--vscode-font-family);
+  font-size: var(--vscode-font-size);
+  color: var(--vscode-foreground);
+}
+
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 6px 0 10px;
+}
+
+.row > label {
+  color: var(--vscode-foreground);
+}
+
+.row input:not([type="checkbox"]),
+.row select {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 26px;
+}
+
+.row.check {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
+
+input,
+select {
+  background: var(--vscode-input-background);
+  color: var(--vscode-input-foreground);
+  border: 1px solid var(--vscode-input-border, transparent);
+  padding: 3px 6px;
+  border-radius: 2px;
+}
+
+input[type="checkbox"] {
+  padding: 0;
+}
+
+input:focus,
+select:focus {
+  outline: 1px solid var(--vscode-focusBorder);
+}
+
+button {
+  align-self: flex-start;
+  background: var(--vscode-button-background);
+  color: var(--vscode-button-foreground);
+  border: none;
+  padding: 4px 12px;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--vscode-button-hoverBackground);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.hint {
+  font-size: 12px;
+  color: var(--vscode-descriptionForeground);
+}
+
+h3 {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--vscode-descriptionForeground);
+  margin: 14px 0 4px;
+}
+
+.pron-add {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 6px;
+  margin: 8px 0;
+}
+
+.pron-add input {
+  min-width: 0;
+  min-height: 26px;
+}
+
+.pron-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.pron-entry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 0;
+  border-bottom: 1px solid var(--vscode-widget-border, transparent);
+}
+
+.pron-entry.muted .pron-text {
+  opacity: 0.6;
+}
+
+.pron-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.pron-word {
+  font-family: var(--vscode-editor-font-family);
+}
+
+.pron-arrow {
+  color: var(--vscode-descriptionForeground);
+}
+
+.pron-actions {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.pron-button {
+  background: var(--vscode-button-secondaryBackground);
+  color: var(--vscode-button-secondaryForeground);
+  padding: 2px 6px;
+  font-size: 12px;
+}
+
+.pron-button:hover {
+  background: var(--vscode-button-secondaryHoverBackground);
+}
+
+.pron-builtin {
+  margin-top: 14px;
+}
+
+.pron-builtin summary {
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--vscode-descriptionForeground);
+  margin-bottom: 6px;
+}
+
+.pron-builtin > input {
+  width: 100%;
+  margin-bottom: 6px;
+  min-height: 26px;
+}

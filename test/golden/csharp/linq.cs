@@ -1,0 +1,10 @@
+var active = orders.Where(o => o.IsActive).Select(o => o.Id).ToList();
+var sorted = orders.OrderBy(o => o.Date).ThenBy(o => o.Id).ToArray();
+var newest = orders.OrderByDescending(o => o.Date).First();
+var open = orders.Where(o => o.IsOpen).FirstOrDefault(o => o.Total > 100);
+var isLate = orders.Where(o => o.IsOpen).Any(o => o.IsLate);
+var count = orders.Where(o => o.IsOpen).Count();
+var other = builder.UseSql(text).Build();
+items.ForEach(x => { Save(x); Send(x); });
+button.Click += (sender, args) => Close();
+var names = from o in orders where o.IsOpen orderby o.Date select o.Name;

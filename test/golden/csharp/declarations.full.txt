@@ -1,0 +1,63 @@
+C# code block.
+Usings skipped.
+Namespace Contoso Orders.
+Class Order Service, implements I Order Service.
+Field repository, an I Order Repository, read-only.
+Field Max Retries, an int, constant, equals 3.
+Static field count, an int.
+Static field errors, an int, equals 1.
+Event Saved, an Event Handler.
+Property Name, a string.
+Property Count, an int, read-only.
+Property Total, an int.
+Property Title, a string, equals 'None'.
+Property Is Empty, a bool, returns items Count equals zero.
+Property Size, an int.
+Get: Return size.
+Set: Set size to value.
+Indexer.
+Takes int index.
+Returns Order.
+Return items at index.
+Constructor, takes repository.
+Call the base constructor, with repository.
+Set repository to repository.
+Finalizer.
+Close.
+Method Save.
+Takes Order order and bool force.
+Ay-sink method Get By I D Async.
+Takes int id.
+Returns a nullable Order.
+Return null.
+Method Find, generic in T.
+Takes int id.
+Returns T.
+Return null.
+Static method Move.
+Takes 4 parameters: left, top, width, height.
+Virtual method On Saved.
+Takes ref int id and out string text.
+Abstract method Run Async.
+Operator plus.
+Takes Money a and Money b.
+Returns Money.
+Return a Add, with b.
+Implicit conversion to int.
+Takes Money value.
+Return value Cents.
+Test Method attribute.
+Http Get attribute.
+Method Get.
+Class Admin, inherits from User, implements I Auditable.
+Abstract class Shape.
+Class Cache.
+Interface I Order Service.
+Method Save.
+Takes Order order.
+Record Order D T O, with int I D and string Name.
+Struct Point.
+Field X, an int.
+Enum Status: Open, Closed equals 5.
+Delegate Changed.
+Takes int id.

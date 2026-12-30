@@ -1,0 +1,8 @@
+C# code block.
+Class Order Service.
+Field repository, an I Order Repository, read-only.
+Field logger, an I Logger of Order Service, read-only.
+Constructor, takes repository and logger.
+Ay-sink method Get Total Async.
+Takes int customer I D and Cancellation Token cancellation Token.
+Returns a decimal.

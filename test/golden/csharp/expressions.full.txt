@@ -1,0 +1,38 @@
+C# code block.
+Sum equals a plus b minus c times d divided by e modulo f.
+Group equals a plus b, times c.
+Same equals a equals b and c does not equal d or not e.
+Order equals a is greater than b or a is less than b or a is at least b or a is at most b.
+Missing equals x is null.
+Also Missing equals x is null.
+Found equals x is not null.
+Also Found equals x is not null.
+Name equals x's Name, if x exists.
+First equals a, or b if null.
+If a is null, set it to b.
+Choice equals if a then b, otherwise c.
+Is Order equals x is an Order, called o.
+Sure equals x.
+Number equals 1000 plus 0.5 plus hex F F.
+Points equals depending on status: Open gives 1, Closed gives 2, otherwise zero.
+Empty equals new Order.
+Filled equals new Order, with I D 5 and Name 'A'.
+Numbers equals a new list of int: 1, 2, 3.
+List equals a list: 1, 2, 3.
+Sizes equals new int array of size 5.
+Ages equals new dictionary of string to int, with 'OwnerA' to 5.
+Anonymous equals new object, with I D 5 and order Name.
+Copy equals a copy of order, with Name 'B'.
+Pair equals a pair of 1 and 2.
+Text equals 'Total: total'.
+Letter equals a comma.
+Id equals name of id.
+Type equals type of Order.
+Whole equals value as int.
+Cast equals value as Order.
+None equals default T.
+Zero equals default.
+Item equals items at zero.
+Last equals items at 1 from the end.
+Part equals items at 1 to 3.
+Int Try Parse, with input and out result.

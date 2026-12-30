@@ -1,0 +1,6 @@
+XML code block.
+Project, with S D K Microsoft dot net S D K: Inside Property Group: Target Framework: net8.0.
+Nullable: enable.
+After Property Group.
+Inside Item Group: Package Reference, with Include Newtonsoft Json and Version 13.0.3.
+Package Reference, with Include Microsoft dot net Test S D K and Version 17.8.0.

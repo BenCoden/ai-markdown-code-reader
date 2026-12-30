@@ -1,0 +1,13 @@
+XML code block.
+Order, with id 5 and status open: Note: Paid in full.
+Name: Owner A.
+Empty Note.
+Empty Empty.
+Three Items: Item, with id 1.
+Item, with id 2.
+Item, with id 3.
+Inside Address, with type home: Street: Main Street.
+City: Denver.
+After Address.
+Total: 12.50.
+Commented-out code.

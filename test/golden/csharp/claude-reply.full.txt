@@ -1,0 +1,17 @@
+C# code block.
+Class Order Service.
+Field repository, an I Order Repository, read-only.
+Field logger, an I Logger of Order Service, read-only.
+Constructor, takes repository and logger.
+Set repository to repository.
+Set logger to logger.
+Ay-sink method Get Total Async.
+Takes int customer I D and Cancellation Token cancellation Token.
+Returns a decimal.
+If customer I D is at most zero: Throw Argument Out Of Range Exception, name of customer I D.
+Orders equals await repository Get By Customer Async, with customer I D and cancellation Token.
+Total equals zero.
+For each order in orders, where o Status equals Order Status Paid: Add order Total to total.
+After the loop.
+Logger Log Information, with 'Customer {CustomerId} has {Count} orders', customer I D and orders Count.
+Return total.

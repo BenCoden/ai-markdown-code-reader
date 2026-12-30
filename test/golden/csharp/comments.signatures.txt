@@ -1,0 +1,10 @@
+C# code block.
+Loads and saves orders.
+See Order Store.
+Class Order Service.
+Loads an Order.
+Method Load.
+Takes int id.
+Returns Order.
+Parameter id: The number of the order.
+Returns: The order, or null.

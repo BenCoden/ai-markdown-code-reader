@@ -1,0 +1,15 @@
+<configuration>
+  <appSettings>
+    <add key="Region" value="us" />
+    <add key="ApiKey" value="k9f3-aa71" />
+  </appSettings>
+  <connectionStrings>
+    <add name="Shop" connectionString="Server=db1;User Id=sa;Password=k9f3-aa71" />
+  </connectionStrings>
+  <system.web>
+    <compilation debug="true" />
+  </system.web>
+  <smtp>
+    <Password>k9f3-aa71</Password>
+  </smtp>
+</configuration>

@@ -1,0 +1,19 @@
+C# code block.
+Loads and saves orders.
+See Order Store.
+Class Order Service.
+Region: Loading.
+Loads an Order.
+Method Load.
+Takes int id.
+Returns Order.
+Parameter id: The number of the order.
+Returns: The order, or null.
+Note: Look in the cache first.
+It is faster.
+Order equals cache Get, with id.
+Note: Not there.
+If order is null, set it to store Get, with id.
+Commented-out code.
+Log, with order.
+Return order.

@@ -1,0 +1,12 @@
+<Values>
+  <Text>This &amp; that &lt; those &gt; &quot;these&quot; &apos;ones&apos;</Text>
+  <Data><![CDATA[a < b]]></Data>
+  <Link>https://example.com/a?b=1</Link>
+  <Id>6f9619ff-8b86-d011-b42d-00cf4fc964ff</Id>
+  <Path>$(OutDir)</Path>
+  <Bound Text="{Binding CustomerName}" />
+  <Version>13.0.3</Version>
+  <Flag>true</Flag>
+  <Name>OrderService</Name>
+  <Mixed>Press <b>Save</b> now.</Mixed>
+</Values>

@@ -1,0 +1,14 @@
+C# code block.
+Class Types.
+Field names, a list of string.
+Field by Customer, a dictionary of int to list of Order.
+Field orders, an I Enumerable of Order.
+Field numbers, an int array.
+Field grid, a two-dimensional int array.
+Field order, a nullable Order.
+Field pair, a pair of int I D and string Name.
+Field point, a tuple of int, int and int.
+Field loading, a Task of Order.
+Field is Valid, a function from int to bool.
+Field log, an action taking string.
+Field stream, a Stream.

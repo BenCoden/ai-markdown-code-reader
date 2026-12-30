@@ -1,0 +1,7 @@
+XML code block. configuration: Inside app Settings: add, with key Region and value us. add, with key Api Key and value hidden.
+After app Settings.
+Inside connection Strings: add, with name Shop and connection String Server db 1 User I D sa Password hidden.
+After connection Strings.
+Inside system web: compilation, with debug true.
+After system web.
+Inside smtp: Password: hidden.

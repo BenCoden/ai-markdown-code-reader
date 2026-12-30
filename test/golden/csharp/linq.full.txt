@@ -1,0 +1,13 @@
+C# code block.
+Active equals orders, where o Is Active, then select o I D, then to list.
+Sorted equals orders, sorted by o Date, then by o I D, then to array.
+Newest equals orders, sorted by o Date, descending, then the first.
+Open equals orders, where o Is Open, then the first, or default, where o Total is greater than 100.
+Is Late equals orders, where o Is Open, then whether any o Is Late.
+Count equals orders, where o Is Open, then the count.
+Other equals builder Use Sql, with text, then Build.
+Items For Each, with a function of x: Save, with x.
+Send, with x.
+After the function.
+Add to button Click, a function of sender and args: Close.
+Names equals for each o in orders, where o Is Open, sort by o Date, select o Name.

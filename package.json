@@ -1,0 +1,322 @@
+{
+  "name": "text-to-speech-for-markdown",
+  "displayName": "Markdown Read Aloud",
+  "description": "Click-to-read text-to-speech for Markdown, with plain-English reading of C# and XML code blocks.",
+  "version": "0.1.28",
+  "publisher": "bencoden",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/BenCoden/markdown-read-aloud.git"
+  },
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "markdown",
+    "text to speech",
+    "tts",
+    "read aloud",
+    "csharp"
+  ],
+  "icon": "media/icon.png",
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onLanguage:markdown"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "readAloud.openReader",
+        "title": "Open Reader",
+        "category": "Read Aloud",
+        "icon": "$(unmute)"
+      },
+      {
+        "command": "readAloud.readClipboard",
+        "title": "Read Clipboard",
+        "category": "Read Aloud"
+      },
+      {
+        "command": "readAloud.readSelection",
+        "title": "Read Selection",
+        "category": "Read Aloud"
+      },
+      {
+        "command": "readAloud.toggle",
+        "title": "Play / Pause",
+        "category": "Read Aloud"
+      },
+      {
+        "command": "readAloud.stop",
+        "title": "Stop",
+        "category": "Read Aloud"
+      },
+      {
+        "command": "readAloud.next",
+        "title": "Next Block",
+        "category": "Read Aloud"
+      },
+      {
+        "command": "readAloud.previous",
+        "title": "Previous Block",
+        "category": "Read Aloud"
+      },
+      {
+        "command": "readAloud.clearCache",
+        "title": "Clear Audio Cache",
+        "category": "Read Aloud"
+      },
+      {
+        "command": "readAloud.fixPronunciation",
+        "title": "Fix Pronunciation",
+        "category": "Read Aloud"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "readAloud.openReader",
+          "when": "editorLangId == markdown",
+          "group": "navigation"
+        },
+        {
+          "command": "readAloud.openReader",
+          "when": "activeWebviewPanelId == 'markdown.preview' || activeWebviewPanelId == 'claudePlanPreview' || activeWebviewPanelId == 'claudeVSCodePanel'",
+          "group": "navigation"
+        },
+        {
+          "command": "readAloud.readClipboard",
+          "when": "editorLangId == markdown",
+          "group": "readAloud@1"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "readAloud.readSelection",
+          "when": "editorLangId == markdown && editorHasSelection",
+          "group": "readAloud@1"
+        },
+        {
+          "command": "readAloud.fixPronunciation",
+          "when": "editorLangId == markdown && editorHasSelection",
+          "group": "readAloud@2"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "readAloud.toggle",
+        "key": "ctrl+alt+r"
+      },
+      {
+        "command": "readAloud.openReader",
+        "key": "ctrl+shift+alt+r",
+        "when": "activeWebviewPanelId == 'markdown.preview' || activeWebviewPanelId == 'claudePlanPreview' || activeWebviewPanelId == 'claudeVSCodePanel' || editorLangId == markdown"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "readAloud",
+          "title": "Read Aloud",
+          "icon": "media/speaker.svg"
+        }
+      ]
+    },
+    "views": {
+      "readAloud": [
+        {
+          "id": "readAloud.voice",
+          "name": "Voice",
+          "type": "webview"
+        },
+        {
+          "id": "readAloud.reading",
+          "name": "Reading",
+          "type": "webview"
+        },
+        {
+          "id": "readAloud.pronunciation",
+          "name": "Pronunciation",
+          "type": "webview",
+          "visibility": "collapsed"
+        },
+        {
+          "id": "readAloud.cache",
+          "name": "Cache",
+          "type": "webview",
+          "visibility": "collapsed"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Read Aloud",
+      "properties": {
+        "readAloud.edge.voice": {
+          "type": "string",
+          "default": "en-US-AndrewNeural",
+          "description": "Microsoft Edge neural voice. Pick it from the Read Aloud sidebar's voice dropdown."
+        },
+        "readAloud.speed": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 2.5,
+          "default": 1,
+          "description": "Playback speed."
+        },
+        "readAloud.autoOpenReader": {
+          "type": "boolean",
+          "default": false,
+          "description": "Open the Reader automatically when a Markdown file opens."
+        },
+        "readAloud.claude.readProgressUpdates": {
+          "type": "boolean",
+          "default": true,
+          "description": "Claude Code chat: also read the short progress updates Claude writes between tool calls (shown with \"· summary\" in the chat)."
+        },
+        "readAloud.code.defaultLevel": {
+          "type": "string",
+          "enum": [
+            "skip",
+            "summary",
+            "signatures",
+            "full"
+          ],
+          "default": "summary",
+          "description": "Default reading level for C# and XML code blocks."
+        },
+        "readAloud.code.otherLanguages": {
+          "type": "string",
+          "enum": [
+            "announce",
+            "silent"
+          ],
+          "default": "announce",
+          "description": "How code blocks in other languages are handled."
+        },
+        "readAloud.csharp.readAccessModifiers": {
+          "type": "boolean",
+          "default": false,
+          "description": "Read public, private, protected and internal in C# declarations."
+        },
+        "readAloud.csharp.attributes": {
+          "type": "string",
+          "enum": [
+            "name",
+            "full",
+            "skip"
+          ],
+          "default": "name",
+          "enumDescriptions": [
+            "Only the name: 'Route attribute.'",
+            "The name and what is in it: 'Route attribute, with 'orders'.'",
+            "Not at all."
+          ],
+          "description": "How C# attributes are read."
+        },
+        "readAloud.csharp.blockEndMarkers": {
+          "type": "string",
+          "enum": [
+            "none",
+            "nested",
+            "always"
+          ],
+          "default": "nested",
+          "enumDescriptions": [
+            "Never.",
+            "When more code follows the block. Not after an if that only returns, throws, breaks or continues.",
+            "When more code follows the block, whatever is in it."
+          ],
+          "description": "When to say 'After the if.' or 'After the loop.' in C# at the Full level."
+        },
+        "readAloud.csharp.readAsyncSuffix": {
+          "type": "boolean",
+          "default": true,
+          "description": "Read 'Async' at the end of C# names. Off reads GetByIdAsync as 'Get By Id'."
+        },
+        "readAloud.xml.namespacePrefixes": {
+          "type": "string",
+          "enum": [
+            "drop",
+            "read"
+          ],
+          "default": "drop",
+          "description": "How XML namespace prefixes are read: x:Name as 'Name' (drop) or 'x Name' (read)."
+        },
+        "readAloud.xml.groupSiblings": {
+          "type": "boolean",
+          "default": true,
+          "description": "Announce 3 or more XML elements with the same name in a row ('Three Items:')."
+        },
+        "readAloud.pronunciation": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "markdownDescription": "Your pronunciation fixes: written word → how it should sound, for example `{ \"Kubernetes\": \"koo-ber-net-eez\" }`. Added to the built-in list (JSON, SQL, C#, .NET and more); your entries win. Set a word to `\"\"` to turn off a built-in entry. Whole words, case-sensitive. Use **Read Aloud: Fix Pronunciation** to add and test a word."
+        },
+        "readAloud.cache.maxSizeMB": {
+          "type": "integer",
+          "minimum": 50,
+          "default": 500,
+          "description": "Maximum cache size for downloaded audio."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node esbuild.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "test:unit": "node esbuild.mjs --tests && mocha \"out/test/unit/**/*.test.js\"",
+    "test:golden": "node scripts/updateGolden.mjs",
+    "lint": "eslint .",
+    "test:integration": "node esbuild.mjs --tests && vscode-test",
+    "package": "vsce package",
+    "vscode:prepublish": "node esbuild.mjs --production"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^20.17.0",
+    "@types/vscode": "^1.95.0",
+    "@types/ws": "^8.18.2",
+    "@vscode/test-cli": "^0.0.11",
+    "@vscode/test-electron": "^2.4.1",
+    "esbuild": "^0.24.0",
+    "eslint": "^10.17.0",
+    "glob": "^11.0.0",
+    "mocha": "^10.8.2",
+    "tree-sitter-c-sharp": "^0.25.1",
+    "typescript": "^5.7.2",
+    "typescript-eslint": "^8.79.0"
+  },
+  "dependencies": {
+    "rehype-sanitize": "^6.0.0",
+    "rehype-stringify": "^10.0.1",
+    "remark-gfm": "^4.0.0",
+    "remark-parse": "^11.0.0",
+    "remark-rehype": "^11.1.1",
+    "saxes": "^6.0.0",
+    "unified": "^11.0.5",
+    "web-tree-sitter": "^0.27.3",
+    "ws": "^8.23.4"
+  },
+  "preview": true,
+  "galleryBanner": {
+    "color": "#1E4078",
+    "theme": "dark"
+  },
+  "bugs": {
+    "url": "https://github.com/BenCoden/markdown-read-aloud/issues"
+  },
+  "homepage": "https://github.com/BenCoden/markdown-read-aloud#readme",
+  "sponsor": {
+    "url": "https://github.com/sponsors/BenCoden"
+  }
+}
