@@ -1,7 +1,7 @@
 import * as assert from "node:assert/strict";
 import { splitIdentifier, speakIdentifier } from "../../src/speech/Names";
 
-const DICTIONARY = { Id: "I D", Dto: "D T O", Db: "database", Wisej: "Wiz J" };
+const DICTIONARY = { Id: "I D", Dto: "D T O", Db: "database", Sdk: "S D K" };
 
 describe("splitIdentifier", function () {
   it("splits PascalCase and camelCase", function () {
@@ -39,7 +39,7 @@ describe("speakIdentifier", function () {
   it("applies the pronunciation dictionary to whole words", function () {
     assert.equal(speakIdentifier("OrderDto", DICTIONARY), "Order D T O");
     assert.equal(speakIdentifier("GetOrderById", DICTIONARY), "Get Order By I D");
-    assert.equal(speakIdentifier("WisejForm", DICTIONARY), "Wiz J Form");
+    assert.equal(speakIdentifier("SdkForm", DICTIONARY), "S D K Form");
   });
 
   it("does not apply the dictionary inside larger words", function () {
