@@ -93,7 +93,6 @@ These fixes ship with the extension (0.1.25). Turn any of them off or replace it
 |  | `K8s` | kubernetes |
 |  | `OAuth` | oh-auth |
 |  | `Vite` | veet |
-|  | `Wisej` | wiz J |
 |  | `Claude` | clawed |
 |  | `README` | read me |
 | Acronyms voices try to say as words | `npm` | N P M |

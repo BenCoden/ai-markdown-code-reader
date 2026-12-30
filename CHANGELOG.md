@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.29
+
+- One product-specific word was removed from the built-in pronunciation list. You can add your own words in the settings.
+
 ## 0.1.28
 
 - Names with letters such as é, ö or ß are read whole, in inline code, C# and XML: `Größe` was read as "Gr e".

@@ -413,7 +413,7 @@ Webview security: a strict CSP (`default-src 'none'`, scripts by nonce, `media-s
 | Drop leading underscore | `_repository` | "repository" |
 | Drop `this.` | `this.total` | "total" |
 | Split digits | `Grid1` | "Grid 1" |
-| Pronunciation dictionary | `Id`, `Dto`, `Db`, `Wisej` | "I D", "D T O", "database", "Wiz J" |
+| Pronunciation dictionary | `Id`, `Dto`, `Db`, `Sdk` | "I D", "D T O", "database", "S D K" |
 | Letters with accents | `GrößeInCm` | "Größe In Cm" |
 | `I` prefix on interfaces | `IOrderService` | "I Order Service" |
 
@@ -732,7 +732,7 @@ ElevenLabs (opt-in):
 | `readAloud.csharp.readAsyncSuffix` | boolean | true |
 | `readAloud.xml.namespacePrefixes` | `"drop" \| "read"` | `"drop"` |
 | `readAloud.xml.groupSiblings` | boolean | true |
-| `readAloud.pronunciation` | object (word → spoken) | `{ "Id": "I D", "Dto": "D T O", "Db": "database", "Wisej": "Wiz J" }` |
+| `readAloud.pronunciation` | object (word → spoken) | `{ "Id": "I D", "Dto": "D T O", "Db": "database", "Sdk": "S D K" }` |
 | `readAloud.cache.maxSizeMB` | number | 500 |
 
 Secret (not a setting): `readAloud.elevenLabsKey` in `SecretStorage`. The sidebar key field is write-only. It shows "Key saved" or "No key", never the value.

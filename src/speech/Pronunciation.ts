@@ -24,7 +24,6 @@ export const BUILT_IN_PRONUNCIATION: Readonly<Record<string, string>> = {
   K8s: "kubernetes",
   OAuth: "oh-auth",
   Vite: "veet",
-  Wisej: "wiz J",
   Claude: "clawed",
   README: "read me",
 
