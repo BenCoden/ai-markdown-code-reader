@@ -19,8 +19,8 @@ jobs:
       - run: npm run lint
       - run: npm run test:unit
       - run: npm run test:integration
-      - run: npx @vscode/vsce package --no-dependencies --out markdown-read-aloud.vsix
+      - run: npx @vscode/vsce package --no-dependencies --out ai-markdown-code-reader.vsix
       - uses: actions/upload-artifact@v4
         with:
-          name: markdown-read-aloud-vsix
-          path: markdown-read-aloud.vsix
+          name: ai-markdown-code-reader-vsix
+          path: ai-markdown-code-reader.vsix

@@ -1,6 +1,6 @@
 # Roadmap
 
-Markdown Read Aloud is built in sprints. The full spec, with acceptance criteria for every story, is in [docs/requirements.md](docs/requirements.md). Each sprint below has a [GitHub milestone](https://github.com/BenCoden/markdown-read-aloud/milestones) with one issue per remaining story.
+AI Markdown & Code Reader is built in sprints. The full spec, with acceptance criteria for every story, is in [docs/requirements.md](docs/requirements.md). Each sprint below has a [GitHub milestone](https://github.com/BenCoden/ai-markdown-code-reader/milestones) with one issue per remaining story.
 
 Story IDs (E1-5, E8-2 and so on) match the requirements doc.
 
@@ -50,14 +50,14 @@ Story IDs (E1-5, E8-2 and so on) match the requirements doc.
 - Encrypted API key entry (E3-4).
 
 ### 2.0: Offline voices
-- Windows' built-in offline voices as a second provider (E7-2, [#16](https://github.com/BenCoden/markdown-read-aloud/issues/16)).
-- A Windows voice takes over when Edge can't be reached (E7-3, [#17](https://github.com/BenCoden/markdown-read-aloud/issues/17)).
+- Windows' built-in offline voices as a second provider (E7-2, [#16](https://github.com/BenCoden/ai-markdown-code-reader/issues/16)).
+- A Windows voice takes over when Edge can't be reached (E7-3, [#17](https://github.com/BenCoden/ai-markdown-code-reader/issues/17)).
 
 ### Later
 - Toolbar collapses to a pill when idle (E2-3).
 - Tables read row by row on click (E4-4).
 - Word highlighting mapped to code tokens (E5-6).
-- Inline code: read operators, and follow the Async setting ([#21](https://github.com/BenCoden/markdown-read-aloud/issues/21)).
+- Inline code: read operators, and follow the Async setting ([#21](https://github.com/BenCoden/ai-markdown-code-reader/issues/21)).
 
 ## Out of Scope
 

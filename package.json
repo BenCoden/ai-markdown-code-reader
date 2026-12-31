@@ -1,13 +1,13 @@
 {
   "name": "text-to-speech-for-markdown",
-  "displayName": "Markdown Read Aloud",
-  "description": "Text to speech for Markdown: click a paragraph and neural voices read it aloud. Also reads AI chat replies, and C# and XML code in plain English.",
-  "version": "0.1.30",
+  "displayName": "AI Markdown & Code Reader",
+  "description": "Text to speech for Markdown, AI chat replies, and C# and XML code. Click a paragraph and neural voices read it aloud, with code in plain English.",
+  "version": "0.1.31",
   "publisher": "bencoden",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/BenCoden/markdown-read-aloud.git"
+    "url": "https://github.com/BenCoden/ai-markdown-code-reader.git"
   },
   "engines": {
     "vscode": "^1.95.0"
@@ -329,9 +329,9 @@
     "theme": "dark"
   },
   "bugs": {
-    "url": "https://github.com/BenCoden/markdown-read-aloud/issues"
+    "url": "https://github.com/BenCoden/ai-markdown-code-reader/issues"
   },
-  "homepage": "https://bencoden.com/markdown-read-aloud/",
+  "homepage": "https://bencoden.com/ai-markdown-code-reader/",
   "sponsor": {
     "url": "https://github.com/sponsors/BenCoden"
   }

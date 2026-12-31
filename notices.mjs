@@ -30,7 +30,7 @@ export function writeNotices(outputFile, bundledFiles, extraPackages) {
     }
     sections.set(title, title + "\n\n" + licenseText(folder, manifest.name, title));
   }
-  const intro = "Markdown Read Aloud includes these libraries. Each one is used under its own license, shown below.\n";
+  const intro = "AI Markdown & Code Reader includes these libraries. Each one is used under its own license, shown below.\n";
   const titles = Array.from(sections.keys()).sort();
   let text = intro;
   for (const title of titles) {
