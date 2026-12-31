@@ -1,4 +1,5 @@
 import type { ProviderId } from "../cache/CacheKey";
+import type { SourceToken } from "../speech/types";
 
 export interface VoiceInfo {
   /** Value stored in settings, e.g. "en-US-AndrewNeural". */
@@ -18,6 +19,8 @@ export interface WordTiming {
   spokenEnd: number;
   startMs: number;
   endMs: number;
+  /** The token of the code this word belongs to. Not saved with the audio. */
+  source?: SourceToken;
 }
 
 export interface SynthesisRequest {

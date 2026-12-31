@@ -40,6 +40,7 @@ Story IDs (E1-5, E8-2 and so on) match the requirements doc.
 - Done: inline `code` spoken with the C# naming rules (E4-3), with operators when it is clearly C# ([#21](https://github.com/BenCoden/ai-markdown-code-reader/issues/21)).
 - Done: tables read row by row, with the column name before each cell (E4-4, [#19](https://github.com/BenCoden/ai-markdown-code-reader/issues/19)).
 - Done: the toolbar collapses to a pill when idle (E2-3, [#18](https://github.com/BenCoden/ai-markdown-code-reader/issues/18)).
+- Done: the word being read is highlighted in C#, XML and inline code (E5-6, [#20](https://github.com/BenCoden/ai-markdown-code-reader/issues/20)).
 - Done: lint and integration tests in CI (E10-3).
 - Done: the ElevenLabs commands and settings are hidden until they work.
 
@@ -54,9 +55,6 @@ Story IDs (E1-5, E8-2 and so on) match the requirements doc.
 ### 2.0: Offline voices
 - Windows' built-in offline voices as a second provider (E7-2, [#16](https://github.com/BenCoden/ai-markdown-code-reader/issues/16)).
 - A Windows voice takes over when Edge can't be reached (E7-3, [#17](https://github.com/BenCoden/ai-markdown-code-reader/issues/17)).
-
-### Later
-- Word highlighting mapped to code tokens (E5-6).
 
 ## Out of Scope
 

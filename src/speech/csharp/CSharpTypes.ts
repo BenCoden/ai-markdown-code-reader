@@ -1,8 +1,9 @@
 import type { Node } from "web-tree-sitter";
 import { speakText } from "./CSharpExpressions";
-import { speakName } from "./CSharpOptions";
+import { mark, speakNode } from "./CSharpOptions";
 import type { CSharpOptions } from "./CSharpOptions";
 import { TEXT_TYPES } from "./CSharpSecrets";
+import { withoutMarks } from "../SourceMarks";
 
 
 const RANKS: Record<number, string> = { 2: "two", 3: "three", 4: "four" };
@@ -30,7 +31,7 @@ export function speakType(node: Node, options: CSharpOptions): string {
       return speakType(node.childForFieldName("name") ?? node.namedChildren[node.namedChildren.length - 1], options);
     case "identifier":
     case "predefined_type":
-      return speakName(node.text, options);
+      return speakNode(node, options);
     default:
       return speakUnknownType(node, options);
   }
@@ -50,7 +51,7 @@ export function speakReturnType(node: Node, options: CSharpOptions): string | un
 }
 
 export function withArticle(spoken: string): string {
-  const first = spoken.split(" ")[0];
+  const first = withoutMarks(spoken.split(" ")[0]);
   const vowel = first.length === 1 ? VOWEL_LETTERS.includes(first.toUpperCase()) : /^[aeiou]/i.test(first) && !CONSONANT_SOUNDS.test(first);
   return (vowel ? "an " : "a ") + spoken;
 }
@@ -75,27 +76,27 @@ export function taskResult(node: Node): Node | undefined {
 }
 
 function speakGeneric(node: Node, options: CSharpOptions): string {
-  const name = node.namedChildren[0].text;
+  const name = node.namedChildren[0];
   const args: string[] = [];
   for (const argument of typeArguments(node)) {
     args.push(speakType(argument, options));
   }
   if (args.length === 0) {
-    return speakName(name, options);
+    return speakNode(name, options);
   }
-  switch (name) {
+  switch (name.text) {
     case "List":
-      return "list of " + args[0];
+      return mark("list", name, options) + " of " + args[0];
     case "Dictionary":
-      return "dictionary of " + args.join(" to ");
+      return mark("dictionary", name, options) + " of " + args.join(" to ");
     case "Action":
-      return "action taking " + joinAnd(args);
+      return mark("action", name, options) + " taking " + joinAnd(args);
     case "Func": {
       const result = args[args.length - 1];
-      return args.length === 1 ? "function to " + result : "function from " + joinAnd(args.slice(0, -1)) + " to " + result;
+      return mark("function", name, options) + (args.length === 1 ? " to " + result : " from " + joinAnd(args.slice(0, -1)) + " to " + result);
     }
     default:
-      return speakName(name, options) + " of " + joinAnd(args);
+      return speakNode(name, options) + " of " + joinAnd(args);
   }
 }
 
@@ -120,7 +121,7 @@ function speakTuple(node: Node, options: CSharpOptions): string {
     const type = element.childForFieldName("type");
     const name = element.childForFieldName("name");
     const spoken = type === null ? "" : speakType(type, options);
-    parts.push(name === null ? spoken : spoken + " " + speakName(name.text, options));
+    parts.push(name === null ? spoken : spoken + " " + speakNode(name, options));
   }
   return (parts.length === 2 ? "a pair of " : "a tuple of ") + joinAnd(parts);
 }
@@ -132,7 +133,7 @@ function speakUnknownType(node: Node, options: CSharpOptions): string {
     return speakText(node, options);
   }
   if (node.namedChildren.length === 0) {
-    return speakName(node.text, options);
+    return speakNode(node, options);
   }
   const parts: string[] = [];
   for (const child of node.namedChildren) {

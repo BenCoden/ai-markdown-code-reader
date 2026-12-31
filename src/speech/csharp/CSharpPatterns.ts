@@ -1,5 +1,5 @@
 import type { Node } from "web-tree-sitter";
-import { speakName } from "./CSharpOptions";
+import { mark, markToken, speakNode } from "./CSharpOptions";
 import type { CSharpOptions } from "./CSharpOptions";
 import { hasToken, partsOf, speakExpression, speakUnknown } from "./CSharpExpressions";
 import { joinAnd, speakType, withArticle } from "./CSharpTypes";
@@ -14,18 +14,20 @@ export function speakPattern(node: Node | null, options: CSharpOptions): string 
   const parts = partsOf(node);
   switch (node.type) {
     case "discard":
-      return "anything";
+      return mark("anything", node, options);
     case "constant_pattern":
       return parts.length === 0 ? speakUnknown(node, options) : speakConstantName(parts[0], options);
     case "negated_pattern":
-      return "not " + speakPattern(parts[0] ?? null, options);
+      return markToken("not", node, "not", options) + " " + speakPattern(parts[0] ?? null, options);
     case "parenthesized_pattern":
       return speakPattern(parts[0] ?? null, options);
     case "and_pattern":
     case "or_pattern":
-      return speakPattern(node.childForFieldName("left"), options) + (node.type === "and_pattern" ? " and " : " or ") + speakPattern(node.childForFieldName("right"), options);
-    case "relational_pattern":
-      return (RELATIONS[node.child(0)?.text ?? ""] ?? "") + " " + (parts.length === 0 ? "" : speakExpression(parts[0], options));
+      return speakPattern(node.childForFieldName("left"), options) + " " + (node.type === "and_pattern" ? markToken("and", node, "and", options) : markToken("or", node, "or", options)) + " " + speakPattern(node.childForFieldName("right"), options);
+    case "relational_pattern": {
+      const relation = node.child(0);
+      return (relation === null ? "" : mark(RELATIONS[relation.text] ?? "", relation, options)) + " " + (parts.length === 0 ? "" : speakExpression(parts[0], options));
+    }
     case "type_pattern":
       return withArticle(speakType(parts[0] ?? node, options));
     case "declaration_pattern":
@@ -69,5 +71,5 @@ function speakDeclaration(node: Node, options: CSharpOptions): string {
     spoken += " with " + joinAnd(properties);
   }
   const name = node.childForFieldName("name");
-  return spoken + (name === null ? "" : ", called " + speakName(name.text, options) + ",");
+  return spoken + (name === null ? "" : ", called " + speakNode(name, options) + ",");
 }

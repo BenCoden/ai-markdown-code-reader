@@ -1,5 +1,5 @@
 import type { Node } from "web-tree-sitter";
-import { speakName } from "./CSharpOptions";
+import { markToken, speakNode } from "./CSharpOptions";
 import type { CSharpOptions } from "./CSharpOptions";
 import { speakDocs } from "./CSharpDocs";
 import type { CSharpDocs } from "./CSharpDocs";
@@ -21,7 +21,7 @@ interface Later {
  * without what is inside methods. Undefined when the code can't be understood or declares nothing.
  */
 export function speakCSharpSignatures(code: string, parser: CSharpParser, options: CSharpOptions): string | undefined {
-  const parsed = parser.parse(code);
+  const parsed = parser.parse(code, options.marks);
   if (parsed === undefined) {
     return undefined;
   }
@@ -53,7 +53,7 @@ function speakDeclarations(nodes: Node[], options: CSharpOptions, sentences: str
   let docs = NO_DOCS;
   for (const node of nodes) {
     if (isDocumentation(node)) {
-      docs = speakDocs(node.text, options);
+      docs = speakDocs(node, options);
       continue;
     }
     if (node.type === "comment" || node.type.startsWith("preproc_")) {
@@ -108,18 +108,18 @@ function speakTypeSignatures(node: Node, docs: CSharpDocs, options: CSharpOption
 /** "Enum Status: Open, Closed." With documentation: "Enum Status. Open: Can still change. Closed." */
 export function speakEnum(node: Node, options: CSharpOptions, readAll: boolean): string {
   const body = node.childForFieldName("body")?.namedChildren ?? [];
-  const names: string[] = [];
+  const names: Node[] = [];
   const values: string[] = [];
   const documented: string[] = [];
   let hasDocs = false;
   let summary = "";
   for (const child of body) {
     if (isDocumentation(child)) {
-      summary = speakDocs(child.text, options).summary;
+      summary = speakDocs(child, options).summary;
     } else if (child.type === "enum_member_declaration") {
-      const name = child.childForFieldName("name")?.text ?? "";
+      const name = child.childForFieldName("name") ?? child;
       const value = readAll ? child.childForFieldName("value") : null;
-      const spoken = speakName(name, options) + (value === null ? "" : " equals " + speakExpression(value, options));
+      const spoken = speakNode(name, options) + (value === null ? "" : " " + markToken("equals", child, "=", options) + " " + speakExpression(value, options));
       names.push(name);
       values.push(spoken);
       documented.push(spoken + (summary.length === 0 ? "." : ": " + summary));

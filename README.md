@@ -170,7 +170,7 @@ The text you play is sent to Microsoft's Edge text-to-speech service to generate
 ## Known Limits
 
 - The Edge voice relies on Microsoft's free Read Aloud service. It can be slow (1 to 8 seconds per block on a cold request) and may change without notice.
-- The current block is highlighted, not the current word.
+- In text, the current block is highlighted, not the current word. In code, the word being read is highlighted too.
 
 ## Roadmap and Contributing
 

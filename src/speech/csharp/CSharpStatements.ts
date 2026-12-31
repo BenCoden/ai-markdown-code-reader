@@ -1,5 +1,5 @@
 import type { Node } from "web-tree-sitter";
-import { speakName } from "./CSharpOptions";
+import { mark, markToken, speakNode } from "./CSharpOptions";
 import type { CSharpOptions } from "./CSharpOptions";
 import { replaceSymbols } from "../ProseSpeaker";
 import { applyPronunciation } from "../Pronunciation";
@@ -86,13 +86,13 @@ function speakStatement(node: Node, options: CSharpOptions, sentences: string[])
       push(sentences, speakInner(node, options));
       return;
     case "if_statement":
-      speakIf(node, "if ", options, sentences);
+      speakIf(node, markToken("if", node, "if", options) + " ", options, sentences);
       return;
     case "foreach_statement": {
       const item = node.childForFieldName("left");
       const list = node.childForFieldName("right");
       const names = item === null ? "" : speakExpression(item, options);
-      speakBlock("for each " + names + " in " + (list === null ? "" : speakExpression(list, options)), node.childForFieldName("body"), options, sentences);
+      speakBlock(markToken("for each", node, "foreach", options) + " " + names + " " + markToken("in", node, "in", options) + " " + (list === null ? "" : speakExpression(list, options)), node.childForFieldName("body"), options, sentences);
       return;
     }
     case "for_statement":
@@ -101,7 +101,7 @@ function speakStatement(node: Node, options: CSharpOptions, sentences: string[])
     case "while_statement":
     case "do_statement": {
       const condition = node.childForFieldName("condition");
-      const head = node.type === "do_statement" ? "repeat, while " : "while ";
+      const head = (node.type === "do_statement" ? markToken("repeat", node, "do", options) + ", " : "") + markToken("while", node, "while", options) + " ";
       speakBlock(head + (condition === null ? "" : speakExpression(condition, options)), node.childForFieldName("body"), options, sentences);
       return;
     }
@@ -112,31 +112,31 @@ function speakStatement(node: Node, options: CSharpOptions, sentences: string[])
       speakTry(node, options, sentences);
       return;
     case "using_statement":
-      speakBlock("using " + speakResource(node, options), node.childForFieldName("body"), options, sentences);
+      speakBlock(markToken("using", node, "using", options) + " " + speakResource(node, options), node.childForFieldName("body"), options, sentences);
       return;
     case "fixed_statement":
-      speakBlock("fixed " + speakResource(node, options), lastPart(node), options, sentences);
+      speakBlock(markToken("fixed", node, "fixed", options) + " " + speakResource(node, options), lastPart(node), options, sentences);
       return;
     case "lock_statement":
-      speakBlock("locked on " + speakInner(node, options), lastPart(node), options, sentences);
+      speakBlock(markToken("locked on", node, "lock", options) + " " + speakInner(node, options), lastPart(node), options, sentences);
       return;
     case "return_statement":
-      push(sentences, "return " + speakInner(node, options));
+      push(sentences, markToken("return", node, "return", options) + " " + speakInner(node, options));
       return;
     case "yield_statement":
-      push(sentences, hasToken(node, "break") ? "stop yielding" : "yield " + speakInner(node, options));
+      push(sentences, hasToken(node, "break") ? markToken("stop yielding", node, "break", options) : markToken("yield", node, "yield", options) + " " + speakInner(node, options));
       return;
     case "throw_statement":
       push(sentences, speakThrow(node, options));
       return;
     case "break_statement":
-      push(sentences, isInSwitch(node) ? "leave the switch" : "stop the loop");
+      push(sentences, mark(isInSwitch(node) ? "leave the switch" : "stop the loop", node, options));
       return;
     case "continue_statement":
-      push(sentences, "skip to the next item");
+      push(sentences, mark("skip to the next item", node, options));
       return;
     case "goto_statement":
-      push(sentences, "go to " + speakInner(node, options));
+      push(sentences, markToken("go to", node, "goto", options) + " " + speakInner(node, options));
       return;
     case "labeled_statement": {
       const parts = partsOf(node);
@@ -194,10 +194,11 @@ function speakIf(node: Node, head: string, options: CSharpOptions, sentences: st
   if (alternative === null) {
     return;
   }
+  const other = markToken("otherwise", node, "else", options);
   if (alternative.type === "if_statement") {
-    speakIf(alternative, "otherwise, if ", options, sentences);
+    speakIf(alternative, other + ", " + markToken("if", alternative, "if", options) + " ", options, sentences);
   } else {
-    speakBlock("otherwise", alternative, options, sentences);
+    speakBlock(other, alternative, options, sentences);
   }
 }
 
@@ -210,7 +211,7 @@ function speakVariables(node: Node, options: CSharpOptions, sentences: string[])
       continue;
     }
     for (const spoken of speakDeclarators(declaration, options)) {
-      push(sentences, (isUsing ? "using " : isConstant ? "constant " : "") + (isUsing ? spoken.replace(" equals ", ", equals ") : spoken));
+      push(sentences, (isUsing ? markToken("using", node, "using", options) + " " : isConstant ? markToken("constant", node, "const", options) + " " : "") + (isUsing ? pauseBeforeValue(spoken) : spoken));
     }
   }
 }
@@ -224,15 +225,20 @@ function speakDeclarators(declaration: Node, options: CSharpOptions): string[] {
       continue;
     }
     const name = variable.childForFieldName("name");
-    const spokenName = name === null ? speakExpression(partsOf(variable)[0] ?? variable, options) : speakName(name.text, options);
+    const spokenName = name === null ? speakExpression(partsOf(variable)[0] ?? variable, options) : speakNode(name, options);
     const value = valueOf(variable);
     if (value === undefined) {
       spoken.push("declare " + spokenName + (isInferred ? "" : ", " + withArticle(speakType(type, options))));
     } else {
-      spoken.push(spokenName + " equals " + speakValue(value, isInferred ? null : type, options));
+      spoken.push(spokenName + " " + markToken("equals", variable, "=", options) + " " + speakValue(value, isInferred ? null : type, options));
     }
   }
   return spoken;
+}
+
+/** "using connection, equals ...". A mark can follow the word. */
+function pauseBeforeValue(spoken: string): string {
+  return spoken.replace(/ equals(?=[ \u{F0000}-\u{FFFFD}])/u, ", equals");
 }
 
 /** The value in `name = value`. `this` has no named node. */
@@ -252,7 +258,7 @@ export function valueOf(variable: Node): Node | undefined {
 function speakResource(node: Node, options: CSharpOptions): string {
   const resource = partsOf(node)[0];
   if (resource?.type === "variable_declaration") {
-    return joinAnd(speakDeclarators(resource, options)).replace(" equals ", ", equals ");
+    return pauseBeforeValue(joinAnd(speakDeclarators(resource, options)));
   }
   return resource === undefined ? "" : speakExpression(resource, options);
 }
@@ -264,18 +270,20 @@ function lastPart(node: Node): Node | null {
 
 /** `for (int i = 0; i < n; i++)` -> "loop i from zero to n". Any other loop is read part by part. */
 function speakForHeader(node: Node, options: CSharpOptions): string {
+  const loop = markToken("loop", node, "for", options);
   const initializer = node.childForFieldName("initializer");
   const condition = node.childForFieldName("condition");
   const update = node.childForFieldName("update");
   const counter = initializer?.type === "variable_declaration" ? findCounter(initializer) : undefined;
   if (counter !== undefined && condition?.type === "binary_expression" && update !== null) {
-    const name = counter.childForFieldName("name")?.text ?? "";
+    const counterName = counter.childForFieldName("name");
+    const name = counterName?.text ?? "";
     const operator = condition.childForFieldName("operator")?.text ?? "";
     const start = valueOf(counter);
     const end = condition.childForFieldName("right");
     const isCounting = condition.childForFieldName("left")?.text === name && (operator === "<" || operator === "<=") && (update.text === name + "++" || update.text === "++" + name);
     if (isCounting && start !== undefined && end !== null) {
-      return "loop " + speakName(name, options) + " from " + speakExpression(start, options) + (operator === "<" ? " to " : " through ") + speakExpression(end, options);
+      return loop + " " + speakNode(counterName, options) + " from " + speakExpression(start, options) + " " + markToken(operator === "<" ? "to" : "through", condition, operator, options) + " " + speakExpression(end, options);
     }
   }
   const parts: string[] = [];
@@ -288,7 +296,7 @@ function speakForHeader(node: Node, options: CSharpOptions): string {
   if (update !== null) {
     parts.push("each time " + speakExpression(update, options));
   }
-  return parts.length === 0 ? "loop forever" : "loop: " + parts.join(", ");
+  return parts.length === 0 ? loop + " forever" : loop + ": " + parts.join(", ");
 }
 
 function findCounter(declaration: Node): Node | undefined {
@@ -304,7 +312,7 @@ function findCounter(declaration: Node): Node | undefined {
 /** "Depending on status." then "When Open or New:" with its statements. */
 function speakSwitch(node: Node, options: CSharpOptions, sentences: string[]): void {
   const value = node.childForFieldName("value");
-  push(sentences, "depending on " + (value === null ? "" : speakExpression(value, options)));
+  push(sentences, markToken("depending on", node, "switch", options) + " " + (value === null ? "" : speakExpression(value, options)));
   let labels: string[] = [];
   let isDefault = false;
   for (const section of partsOf(node.childForFieldName("body") ?? node)) {
@@ -314,7 +322,7 @@ function speakSwitch(node: Node, options: CSharpOptions, sentences: string[]): v
     const statements: Node[] = [];
     for (const part of section.namedChildren) {
       if (part.type === "when_clause") {
-        labels[labels.length - 1] += ", if " + speakInner(part, options) + ",";
+        labels[labels.length - 1] += ", " + markToken("if", part, "when", options) + " " + speakInner(part, options) + ",";
       } else if (part.type.endsWith("pattern") || part.type === "discard") {
         labels.push(speakPattern(part, options));
       } else {
@@ -325,7 +333,7 @@ function speakSwitch(node: Node, options: CSharpOptions, sentences: string[]): v
     if (statements.length === 0) {
       continue;
     }
-    sentences.push(sentence(isDefault ? "otherwise" : "when " + labels.join(" or "), ":"));
+    sentences.push(sentence(isDefault ? markToken("otherwise", section, "default", options) : markToken("when", section, "case", options) + " " + labels.join(" or "), ":"));
     speakSection(statements, options, sentences);
     labels = [];
     isDefault = false;
@@ -344,16 +352,16 @@ function speakSection(statements: Node[], options: CSharpOptions, sentences: str
 }
 
 function speakTry(node: Node, options: CSharpOptions, sentences: string[]): void {
-  speakBlock("try", node.childForFieldName("body"), options, sentences);
+  speakBlock(markToken("try", node, "try", options), node.childForFieldName("body"), options, sentences);
   for (const clause of partsOf(node)) {
     if (clause.type === "finally_clause") {
-      speakBlock("finally", lastPart(clause), options, sentences);
+      speakBlock(markToken("finally", clause, "finally", options), lastPart(clause), options, sentences);
     } else if (clause.type === "catch_clause") {
-      let head = "if anything fails";
+      let head = markToken("if anything fails", clause, "catch", options);
       for (const part of partsOf(clause)) {
         const type = part.childForFieldName("type");
         if (part.type === "catch_declaration" && type !== null) {
-          head = "if " + withArticle(speakType(type, options)) + " happens";
+          head = markToken("if", clause, "catch", options) + " " + withArticle(speakType(type, options)) + " happens";
         } else if (part.type === "catch_filter_clause") {
           head += ", and " + speakInner(part, options);
         }
@@ -433,7 +441,11 @@ function speakComment(comments: Node[], options: CSharpOptions, sentences: strin
 
   function finishNote(): void {
     if (note.length > 0) {
-      sentences.push(sentence("note: " + applyPronunciation(replaceSymbols(hideSecrets(note.join(" "), true)), options.words)).replace(/([!?])\.$/, "$1"));
+      const spokenNote = applyPronunciation(replaceSymbols(hideSecrets(note.join(" "), true)), options.words);
+      // Next to code that isn't read, it isn't known which lines the note is from.
+      const last = comments[comments.length - 1];
+      const marked = options.marks === undefined || note.length < lines.length ? spokenNote : options.marks.add(spokenNote, comments[0].startIndex, last.startIndex + last.text.trimEnd().length);
+      sentences.push(sentence("note: " + marked).replace(/([!?])\.$/, "$1"));
     }
     note = [];
   }

@@ -58,24 +58,36 @@ export function speakIdentifier(identifier: string, pronunciation: Record<string
   return spoken.join(" ");
 }
 
+/** Gets the words for `start` to `end` of a text, and can put a mark in them. */
+type MarkPiece = (spoken: string, start: number, end: number) => string;
+
 /**
  * `Microsoft.NET.Test.Sdk` -> "Microsoft dot net Test S D K". Entries of the pronunciation list with dots in them,
  * such as ".NET" and "ASP.NET", are matched to whole parts of the name.
+ * `mark` is told which part of the name each piece is.
  */
-export function speakDottedName(name: string, pronunciation: Record<string, string>): string {
+export function speakDottedName(name: string, pronunciation: Record<string, string>, mark: MarkPiece = leaveOut): string {
   const pieces = name.split(".").filter(isFilled);
   const spoken: string[] = [];
+  let end = 0;
   for (let index = 0; index < pieces.length; index++) {
+    const start = name.indexOf(pieces[index], end);
+    end = start + pieces[index].length;
     const pair = index + 1 < pieces.length ? lookUpWord(pieces[index] + "." + pieces[index + 1], pronunciation) : undefined;
     if (pair !== undefined) {
-      spoken.push(pair);
       index++;
+      end = name.indexOf(pieces[index], end) + pieces[index].length;
+      spoken.push(mark(pair, start, end));
       continue;
     }
     const dotted = index > 0 || name.startsWith(".") ? lookUpWord("." + pieces[index], pronunciation) : undefined;
-    spoken.push(dotted ?? speakIdentifier(pieces[index], pronunciation));
+    spoken.push(mark(dotted ?? speakIdentifier(pieces[index], pronunciation), start, end));
   }
   return spoken.join(" ");
+}
+
+function leaveOut(spoken: string): string {
+  return spoken;
 }
 
 function isFilled(text: string): boolean {

@@ -1,5 +1,6 @@
 import type { Node } from "web-tree-sitter";
 import { lambdaBody, partsOf, speakExpression } from "./CSharpExpressions";
+import { mark } from "./CSharpOptions";
 import type { CSharpOptions } from "./CSharpOptions";
 
 interface LinqPhrases {
@@ -42,14 +43,15 @@ const METHODS: Record<string, LinqPhrases> = {
  * The phrase for a LINQ call, with "{}" where the collection goes. Undefined for other methods, and for calls
  * that don't look like LINQ, such as `box.First(5)` or `Math.Max(a, b)`.
  */
-export function findLinqPhrase(name: string, args: Node[], isChained: boolean, options: CSharpOptions): string | undefined {
+export function findLinqPhrase(method: Node | null, args: Node[], isChained: boolean, options: CSharpOptions): string | undefined {
+  const name = method?.text ?? "";
   const phrases = Object.prototype.hasOwnProperty.call(METHODS, name) ? METHODS[name] : undefined;
-  if (phrases === undefined || args.length > 1) {
+  if (method === null || phrases === undefined || args.length > 1) {
     return undefined;
   }
   const form = isChained ? 1 : 0;
   if (args.length === 0) {
-    return phrases.bare?.[form];
+    return markWords(phrases.bare?.[form]);
   }
   const lambda = partsOf(args[0])[0];
   if (phrases.filled === undefined || lambda?.type !== "lambda_expression") {
@@ -59,7 +61,13 @@ export function findLinqPhrase(name: string, args: Node[], isChained: boolean, o
   if (body === undefined || body.type === "block") {
     return undefined;
   }
-  return phrases.filled[form].replace("#", function insertBody(): string {
+  return markWords(phrases.filled[form])?.replace("#", function insertBody(): string {
     return speakExpression(body, options);
   });
+
+  function markWords(phrase: string | undefined): string | undefined {
+    return phrase?.replace(/[a-z]+(?: [a-z]+)*/g, function markFound(words: string): string {
+      return mark(words, method as Node, options);
+    });
+  }
 }

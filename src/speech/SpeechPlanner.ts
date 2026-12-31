@@ -1,10 +1,12 @@
+import type { InlineCode, Nodes } from "mdast";
 import type { BlockModel } from "../markdown/types";
-import type { ReadLevel, SpeechUnit } from "./types";
+import type { ReadLevel, SpeechUnit, SpokenToken } from "./types";
 import { lookUpWord } from "./Names";
-import { plural, speakInlineCode, speakProse } from "./ProseSpeaker";
+import { parseProse, plural, speakInlineCode, speakProse } from "./ProseSpeaker";
 import { hideSecrets } from "./Secrets";
 import { speakTable, speakTableRow } from "./TableSpeaker";
 import type { TableReading } from "./TableSpeaker";
+import { SourceMarks } from "./SourceMarks";
 import { splitSpeech } from "./SpeechParts";
 import { DEFAULT_CSHARP_SETTINGS } from "./csharp/CSharpOptions";
 import type { CSharpOptions, CSharpSettings } from "./csharp/CSharpOptions";
@@ -37,6 +39,7 @@ const LANGUAGE_NAMES: Record<string, string> = { csharp: "C#", xml: "XML" };
  * Turns a block into the text that will be synthesized. Returns undefined for blocks that are skipped silently.
  */
 export function planBlock(block: BlockModel, options: PlannerOptions, level?: ReadLevel): SpeechUnit | undefined {
+  let tokens: SpokenToken[] | undefined;
   let spokenText: string;
   let unitLevel: ReadLevel = level ?? "full";
 
@@ -59,11 +62,26 @@ export function planBlock(block: BlockModel, options: PlannerOptions, level?: Re
     level: unitLevel,
     spokenText,
     parts: splitSpeech(spokenText),
-    segments: [{ text: spokenText, source: { start: 0, end: block.sourceText.length }, pauseAfterMs: 400 }]
+    segments: [{ text: spokenText, source: { start: 0, end: block.sourceText.length }, pauseAfterMs: 400 }],
+    tokens(): SpokenToken[] {
+      tokens ??= findTokens(block, options, unitLevel, spokenText);
+      return tokens;
+    }
   };
 }
 
-function speakText(block: BlockModel, options: PlannerOptions): string {
+/** Speaks the block once more, now with a mark behind each token. */
+function findTokens(block: BlockModel, options: PlannerOptions, level: ReadLevel, spokenText: string): SpokenToken[] {
+  const marks = new SourceMarks();
+  if (block.kind !== "code") {
+    return marks.resolve(speakText(block, options, marks), spokenText);
+  }
+  marks.begin(block.code ?? "");
+  return marks.resolve(speakDetails(block, options, level, marks) ?? "", spokenText);
+}
+
+function speakText(block: BlockModel, options: PlannerOptions, marks?: SourceMarks): string {
+  const places = marks === undefined ? [] : codePlaces(block.row ?? block.table?.children[0] ?? parseProse(block.sourceText));
   const reading = options.tables ?? "labels";
   if (block.table === undefined) {
     return speakProse(block.sourceText, options.pronunciation, speakCode);
@@ -72,21 +90,38 @@ function speakText(block: BlockModel, options: PlannerOptions): string {
     ? speakTable(block.table, reading, options.pronunciation, speakCode)
     : speakTableRow(block.table, block.row, reading, options.pronunciation, speakCode);
 
-  function speakCode(code: string): string {
-    return speakInline(code, options);
+  function speakCode(node: InlineCode): string {
+    // A row is read with the names of its columns. Those are in another block.
+    const code = places.indexOf(placeOf(node));
+    marks?.begin(node.value, code);
+    return speakInline(node.value, options, code < 0 ? undefined : marks);
   }
 }
 
+/** Where each piece of inline code in a block starts. */
+function codePlaces(node: Nodes): number[] {
+  if (node.type === "inlineCode") {
+    return [placeOf(node)];
+  }
+  return "children" in node ? (node.children as Nodes[]).flatMap(codePlaces) : [];
+}
+
+function placeOf(node: InlineCode): number {
+  return node.position?.start.offset ?? -1;
+}
+
 /** A word of your own list wins, also when it has operators in it. */
-function speakInline(code: string, options: PlannerOptions): string {
+function speakInline(code: string, options: PlannerOptions, marks?: SourceMarks): string {
   const csharp = csharpOptions(options);
   if (options.csharpParser !== undefined && lookUpWord(code.trim(), options.pronunciation) === undefined) {
-    const spoken = speakInlineCSharp(hideSecrets(code), options.csharpParser, csharp);
+    const safe = hideSecrets(code);
+    const spoken = speakInlineCSharp(safe, options.csharpParser, { ...csharp, marks: safe === code ? marks : undefined });
     if (spoken !== undefined) {
       return spoken;
     }
   }
-  return speakInlineCode(code, options.pronunciation, csharp.readAsyncSuffix);
+  marks?.restart();
+  return speakInlineCode(code, options.pronunciation, csharp.readAsyncSuffix, marks);
 }
 
 /** The level buttons a code block shows (E5-1, E6-1). Other languages have none. */
@@ -123,15 +158,15 @@ function speakCode(block: BlockModel, options: PlannerOptions, level: ReadLevel 
 }
 
 /** Signatures and Full. Undefined when there is nothing to read at that level; the summary is read then. */
-function speakDetails(block: BlockModel, options: PlannerOptions, level: ReadLevel): string | undefined {
+function speakDetails(block: BlockModel, options: PlannerOptions, level: ReadLevel, marks?: SourceMarks): string | undefined {
   if (block.language === "xml" && level === "full") {
-    return speakXmlFull(block.code ?? "", xmlOptions(options));
+    return speakXmlFull(block.code ?? "", { ...xmlOptions(options), marks });
   }
   if (block.language !== "csharp" || options.csharpParser === undefined || level === "summary") {
     return undefined;
   }
   const speak = level === "full" ? speakCSharpFull : speakCSharpSignatures;
-  return speak(block.code ?? "", options.csharpParser, csharpOptions(options));
+  return speak(block.code ?? "", options.csharpParser, { ...csharpOptions(options), marks });
 }
 
 /** Summary level. Code that can't be understood gets the block's shape. */

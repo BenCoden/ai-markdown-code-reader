@@ -22,6 +22,12 @@ body {
   outline: 1px solid var(--vscode-focusBorder);
 }
 
+/* The word of the code that is being spoken. */
+::highlight(spoken) {
+  background-color: var(--vscode-editor-selectionBackground);
+  color: var(--vscode-editor-selectionForeground, var(--vscode-foreground));
+}
+
 /* Without gaps between the cells, so a highlighted row is one piece. */
 #doc table {
   border-collapse: collapse;

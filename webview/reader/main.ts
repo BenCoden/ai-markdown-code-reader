@@ -1,5 +1,6 @@
 import "./reader.css";
 import type { BlockSummary, HostToReader, PlaybackStatus } from "../../src/ui/messages";
+import type { SourceToken } from "../../src/speech/types";
 import type { WordTiming } from "../../src/tts/TtsProvider";
 import { ELEVENLABS_ENABLED } from "../../src/features";
 import { keepInside, mustStayOpen } from "./pill";
@@ -17,6 +18,7 @@ let blocks: BlockSummary[] = [];
 let status: PlaybackStatus = "idle";
 let activeBlockId: string | undefined;
 let activeLevel: string | undefined;
+let shownToken: SourceToken | undefined;
 
 const player = new Player({ ended: onAudioEnded, error: onAudioError, word: onWord });
 const copyButton = buildCopyButton();
@@ -40,6 +42,7 @@ function onHostMessage(event: MessageEvent<HostToReader>): void {
     case "render":
       blocks = message.blocks;
       doc.innerHTML = message.html;
+      shownToken = undefined;
       decorateCodeBlocks();
       markActive(activeBlockId);
       return;
@@ -88,9 +91,39 @@ function onAudioError(blockId: string, message: string): void {
   vscode.postMessage({ type: "playbackError", blockId, message });
 }
 
-/** Word timings arrive with every block; the Reader highlights the current block only (E1-5 was dropped). */
-function onWord(_blockId: string, _timing: WordTiming | undefined): void {
-  // Intentionally empty for Sprint 1.
+/** Highlights the token of the code that is being spoken (E5-6). Other words have none (E1-5 was dropped). */
+function onWord(blockId: string, timing: WordTiming | undefined): void {
+  const token = timing?.source;
+  if (token === shownToken) {
+    return;
+  }
+  shownToken = token;
+  const range = token === undefined ? undefined : findRange(blockId, token);
+  if (range === undefined) {
+    CSS.highlights.delete("spoken");
+  } else {
+    CSS.highlights.set("spoken", new Highlight(range));
+  }
+}
+
+/** Where a token is on the page. Undefined when the page has something else there. */
+function findRange(blockId: string, token: SourceToken): Range | undefined {
+  const block = doc.querySelector('[data-block-id="' + CSS.escape(blockId) + '"]');
+  if (block === null) {
+    return undefined;
+  }
+  const isCodeBlock = block.classList.contains("code-block");
+  const codes = Array.from(block.querySelectorAll("code")).filter(function isOwn(code) {
+    return code.closest("[data-block-id]") === block && (code.closest("pre") !== null) === isCodeBlock;
+  });
+  const text = codes[token.code]?.firstChild;
+  if (!(text instanceof Text) || text.data.slice(token.start, token.end) !== token.text) {
+    return undefined;
+  }
+  const range = new Range();
+  range.setStart(text, token.start);
+  range.setEnd(text, token.end);
+  return range;
 }
 
 function findSummary(id: string): BlockSummary | undefined {

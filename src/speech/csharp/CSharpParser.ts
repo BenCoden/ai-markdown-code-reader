@@ -2,12 +2,15 @@ import { readFile } from "node:fs/promises";
 import * as path from "node:path";
 import { Language, Parser } from "web-tree-sitter";
 import type { Node, Tree } from "web-tree-sitter";
+import type { SourceMarks } from "../SourceMarks";
 import { hideInBrokenCode, hideUnfinishedText } from "./CSharpSecrets";
 
 /** The parsed code. Call `dispose` when done; the tree lives outside JavaScript's memory. */
 export interface ParsedCSharp {
   /** Top-level nodes of the snippet, without any wrapper added to make it parse. */
   nodes: Node[];
+  /** Characters in front of the snippet. */
+  prefixLength: number;
   /** Characters the parser could not make sense of. 0 when the snippet is valid. */
   errorSize: number;
   dispose(): void;
@@ -51,8 +54,15 @@ export class CSharpParser {
   }
 
   /** Tries the snippet as it is, then wrapped, and keeps the reading with the fewest errors. */
-  parse(code: string): ParsedCSharp | undefined {
-    const source = blankPlaceholders(hideUnfinishedText(code));
+  parse(code: string, marks?: SourceMarks): ParsedCSharp | undefined {
+    const unfinished = hideUnfinishedText(code);
+    marks?.changedTo(code, unfinished);
+    const parsed = this.parseSafely(blankPlaceholders(unfinished), marks);
+    marks?.changed([{ start: 0, end: 0, length: parsed?.prefixLength ?? 0 }]);
+    return parsed;
+  }
+
+  private parseSafely(source: string, marks: SourceMarks | undefined): ParsedCSharp | undefined {
     const parsed = this.parseBest(source);
     if (parsed === undefined || parsed.errorSize === 0) {
       return parsed;
@@ -63,6 +73,7 @@ export class CSharpParser {
       return parsed;
     }
     parsed.dispose();
+    marks?.changedTo(source, safe);
     return this.parseBest(safe);
   }
 
@@ -100,6 +111,7 @@ export class CSharpParser {
     }
     return {
       nodes,
+      prefixLength: wrapping.prefix.length,
       errorSize: errorSize(tree.rootNode),
       dispose: function dispose(): void {
         tree.delete();
