@@ -17,7 +17,7 @@ Windows only. Pre-release.
 - **Click-to-read.** Open a Markdown file, its preview, a Claude Code plan or a Claude Code chat, click the speaker icon in the title bar (or press `Ctrl+Shift+Alt+R`), then click any block in the Reader. Reading continues on its own.
 - **Floating toolbar.** Play/pause, stop, previous/next block and speed (0.5× to 2.5×). Drag it anywhere.
 - **Free neural voices.** 309 Microsoft Edge voices, picked from a dropdown in the Read Aloud sidebar. The default is Andrew (en-US).
-- **Reads Markdown naturally.** Link text only, bare URLs read as "link", image descriptions, `GetOrderById` read as "Get Order By I D", and tables announced ("Table, 3 rows, 2 columns").
+- **Reads Markdown naturally.** Link text only, bare URLs read as "link", image descriptions, `GetOrderById` read as "Get Order By I D", `x != null` read as "x is not null", and tables announced ("Table, 3 rows, 2 columns").
 - **C# blocks are summed up.** "C# code block. Class Order Service. Three methods: Load, Save, Validate. One property." A single method is read as its signature, and loose statements are counted. Parts of a file work too.
 - **C# signatures.** Click **Signatures** on a C# block to hear every type and member with its parameters, types and documentation comments, without what is inside methods.
 - **C# in plain English.** Click **Full** to hear every statement: "If order is null: Return false. Set total to zero. For each item in items: Add item Price to total."
@@ -70,7 +70,7 @@ These are under **Reading** in the sidebar and `readAloud.*` in VS Code settings
 | `csharp.readAccessModifiers` | Reads public, private, protected and internal. Off by default. |
 | `csharp.attributes` | `name`: "Route attribute." `full`: "Route attribute, with 'orders'." `skip`: nothing. |
 | `csharp.blockEndMarkers` | When "After the if." is said. `none`: never. `nested`: when more code follows, but not after an `if` that only returns or throws. `always`: also then. |
-| `csharp.readAsyncSuffix` | Off reads `SaveAsync` as "Save". |
+| `csharp.readAsyncSuffix` | Off reads `SaveAsync` as "Save", also in inline code. |
 | `xml.namespacePrefixes` | `drop` reads `x:Name` as "Name", `read` as "x Name". |
 | `xml.groupSiblings` | Announces rows of the same element: "Three Items:". |
 

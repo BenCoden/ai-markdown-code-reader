@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.32
+
+- Operators in inline code are read when it is clearly C#: `x != null` as "x is not null", `count >= 5` as "count is at least 5". They were left out, so the meaning was lost. In other text, such as `src/app` or `npm run build --watch`, symbols are still left out.
+- The setting to leave out "Async" at the end of names works in inline code too, and in code inside C# documentation comments.
+
 ## 0.1.31
 
 - The extension is now called **AI Markdown & Code Reader**, a clearer name that also covers code. It was called Markdown Read Aloud. Your settings, keys and commands stay the same.

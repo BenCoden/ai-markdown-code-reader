@@ -6,15 +6,18 @@ import { lookUpWord, speakDottedName } from "./Names";
 import { applyPronunciation } from "./Pronunciation";
 import { announcesSecret, HIDDEN, hideSecrets, isPlainSetting } from "./Secrets";
 
+export type CodeSpeaker = (code: string, pronunciation: Record<string, string>) => string;
+
 /**
  * Converts a prose Markdown block (heading, paragraph, list item, blockquote, table) to spoken text
  * (requirements E4-1, E4-2, E4-3). Links read their text only; bare URLs become "link"; images read alt text.
+ * `speakCode` reads inline code; `speakInlineCode` when left out.
  */
-export function speakProse(sourceText: string, pronunciation: Record<string, string>): string {
+export function speakProse(sourceText: string, pronunciation: Record<string, string>, speakCode: CodeSpeaker = speakInlineCode): string {
   const tree = unified().use(remarkParse).use(remarkGfm).parse(stripListMarker(sourceText)) as Root;
   const parts: string[] = [];
   for (const node of tree.children) {
-    speakNode(node, pronunciation, parts);
+    speakNode(node, pronunciation, parts, speakCode);
   }
   return tidy(parts.join(" "));
 }
@@ -30,18 +33,18 @@ export function plural(count: number, word: string): string {
   return count + " " + word + (count === 1 ? "" : "s");
 }
 
-function speakNode(node: RootContent, pronunciation: Record<string, string>, parts: string[]): void {
+function speakNode(node: RootContent, pronunciation: Record<string, string>, parts: string[], speakCode: CodeSpeaker): void {
   switch (node.type) {
     case "heading":
     case "paragraph": {
-      parts.push(endSentence(speakInline(node.children, pronunciation)));
+      parts.push(endSentence(speakInline(node.children, pronunciation, speakCode)));
       return;
     }
     case "blockquote":
     case "list":
     case "listItem": {
       for (const child of node.children) {
-        speakNode(child, pronunciation, parts);
+        speakNode(child, pronunciation, parts, speakCode);
       }
       return;
     }
@@ -59,11 +62,11 @@ function speakNode(node: RootContent, pronunciation: Record<string, string>, par
 }
 
 /** `before` is the text in front of the nodes, as it is written: "The password is " hides the code after it. */
-function speakInline(nodes: PhrasingContent[], pronunciation: Record<string, string>, before = ""): string {
+function speakInline(nodes: PhrasingContent[], pronunciation: Record<string, string>, speakCode: CodeSpeaker, before = ""): string {
   const parts: string[] = [];
   let written = before;
   for (const node of nodes) {
-    parts.push(speakPhrasing(node, pronunciation, written));
+    parts.push(speakPhrasing(node, pronunciation, speakCode, written));
     written = (written + writtenText(node)).slice(-100);
   }
   return parts.join("");
@@ -85,25 +88,25 @@ function hideInText(text: string, before: string): string {
   return safe.startsWith(before) ? safe.slice(before.length) : hideSecrets(text, true);
 }
 
-function speakPhrasing(node: PhrasingContent, pronunciation: Record<string, string>, before: string): string {
+function speakPhrasing(node: PhrasingContent, pronunciation: Record<string, string>, speakCode: CodeSpeaker, before: string): string {
   switch (node.type) {
     case "text":
       return applyPronunciation(replaceSymbols(hideInText(node.value, before)), pronunciation);
     case "emphasis":
     case "strong":
     case "delete":
-      return speakInline(node.children, pronunciation, before);
+      return speakInline(node.children, pronunciation, speakCode, before);
     case "inlineCode":
-      return announcesSecret(before) && !isPlainSetting(node.value) ? HIDDEN : speakInlineCode(node.value, pronunciation);
+      return announcesSecret(before) && !isPlainSetting(node.value) ? HIDDEN : speakCode(node.value, pronunciation);
     case "link": {
-      const text = speakInline(node.children, pronunciation).trim();
+      const text = speakInline(node.children, pronunciation, speakCode).trim();
       if (text.length === 0 || looksLikeUrl(text) || text === node.url) {
         return "link";
       }
       return text;
     }
     case "linkReference":
-      return speakInline(node.children, pronunciation);
+      return speakInline(node.children, pronunciation, speakCode);
     case "image":
     case "imageReference":
       return applyPronunciation(hideSecrets(node.alt ?? "", true), pronunciation);
@@ -119,16 +122,16 @@ function speakPhrasing(node: PhrasingContent, pronunciation: Record<string, stri
 
 /**
  * Inline code: identifiers and dotted names are spoken as words (`OrderService.GetById` -> "Order Service Get By I D");
- * anything else has its symbols dropped.
+ * anything else has its symbols dropped. `readAsync` false leaves out the "Async" at the end of names.
  */
-export function speakInlineCode(code: string, pronunciation: Record<string, string>): string {
+export function speakInlineCode(code: string, pronunciation: Record<string, string>, readAsync = true): string {
   const trimmed = hideSecrets(code.trim());
   const whole = lookUpWord(trimmed, pronunciation);
   if (whole !== undefined) {
     return whole;
   }
   if (/^[\p{L}_@][\p{L}\p{M}\w.]*(\(\))?$/u.test(trimmed)) {
-    return speakDottedName(trimmed.replace(/^this\.|\(\)$/g, ""), pronunciation);
+    return speakDottedName(withoutAsync(trimmed.replace(/^this\.|\(\)$/g, ""), readAsync), pronunciation);
   }
   const tokens = trimmed.match(/\.?[\p{L}_][\p{L}\p{M}\w]*(?:\.[\p{L}_][\p{L}\p{M}\w]*)*|\d+(\.\d+)?/gu);
   if (tokens === null) {
@@ -136,9 +139,13 @@ export function speakInlineCode(code: string, pronunciation: Record<string, stri
   }
   const spoken: string[] = [];
   for (const token of tokens) {
-    spoken.push(/^\d/.test(token) ? token : speakDottedName(token.replace(/^this\./, ""), pronunciation));
+    spoken.push(/^\d/.test(token) ? token : speakDottedName(withoutAsync(token.replace(/^this\./, ""), readAsync), pronunciation));
   }
   return spoken.join(" ");
+}
+
+function withoutAsync(name: string, readAsync: boolean): string {
+  return readAsync ? name : name.replace(/(?<=[\p{L}\d])Async(?=\.|$)/gu, "");
 }
 
 /** Symbols that voices read badly in prose. */

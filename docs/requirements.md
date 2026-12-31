@@ -107,7 +107,7 @@ Acceptance criteria:
 |--|--|--|--|
 | E4-1 | Headings, paragraphs, lists, block quotes and tables are converted to natural spoken text. | P0 | M |
 | E4-2 | Links read their text only; bare URLs are spoken as "link". Images read their alt text or are skipped. | P0 | S |
-| E4-3 | Inline `code` is spoken using the C# naming rules (PascalCase split, pronunciation dictionary). | P1 | S |
+| E4-3 | Inline `code` is spoken using the C# naming rules (PascalCase split, pronunciation dictionary). Operators are spoken as at the Full level when it is clearly C#: `x != null` is "x is not null". Otherwise symbols are left out. | P1 | S |
 | E4-4 | Tables are announced ("Table, 4 rows, 3 columns") and can be read row by row on click. | P2 | M |
 
 ### Epic E5 — C# Code Reading
