@@ -7,10 +7,11 @@ import type { BlockSynthesizer } from "./PlaybackController";
 
 /**
  * Connects the planner and synthesis service for the controller. Plans are memoized per block and level
- * because the controller asks repeatedly while scanning for the next playable block.
+ * because the controller asks repeatedly while scanning for the next playable block. Blocks and not IDs, because a
+ * table row is read with its header, which can change while the row and its ID stay the same.
  */
 export class ReaderSynthesizer implements BlockSynthesizer {
-  private readonly plans = new Map<string, SpeechUnit | null>();
+  private plans = new WeakMap<BlockModel, Map<ReadLevel | undefined, SpeechUnit | undefined>>();
   private readonly neverCancel = new AbortController().signal;
 
   constructor(
@@ -21,18 +22,16 @@ export class ReaderSynthesizer implements BlockSynthesizer {
 
   /** Call when settings change so plans are rebuilt with the new options. */
   invalidate(): void {
-    this.plans.clear();
+    this.plans = new WeakMap();
   }
 
   plan(block: BlockModel, level?: ReadLevel): SpeechUnit | undefined {
-    const key = block.id + "|" + (level ?? "");
-    const cached = this.plans.get(key);
-    if (cached !== undefined) {
-      return cached === null ? undefined : cached;
+    const levels = this.plans.get(block) ?? new Map<ReadLevel | undefined, SpeechUnit | undefined>();
+    this.plans.set(block, levels);
+    if (!levels.has(level)) {
+      levels.set(level, planBlock(block, this.readOptions(), level));
     }
-    const unit = planBlock(block, this.readOptions(), level);
-    this.plans.set(key, unit ?? null);
-    return unit;
+    return levels.get(level);
   }
 
   /**

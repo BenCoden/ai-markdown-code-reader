@@ -46,6 +46,7 @@ const SECTIONS: Section[] = [
     fields: [
       { configKey: "autoOpenReader", valuePath: "autoOpenReader", label: "Auto-open Reader for Markdown", kind: "boolean" },
       { configKey: "claude.readProgressUpdates", valuePath: "claudeReadProgressUpdates", label: "Read Claude's progress updates", kind: "boolean" },
+      { configKey: "tables", valuePath: "tables", label: "Tables", kind: "select", options: ["labels", "values", "announce"] },
       { configKey: "code.defaultLevel", valuePath: "codeDefaultLevel", label: "Code block default", kind: "select", options: ["summary", "signatures", "full", "skip"] },
       { configKey: "code.otherLanguages", valuePath: "codeOtherLanguages", label: "Other languages", kind: "select", options: ["announce", "silent"] },
       { configKey: "csharp.readAccessModifiers", valuePath: "csharp.readAccessModifiers", label: "C#: read public, private and so on", kind: "boolean" },

@@ -135,9 +135,13 @@ export class PlaybackController {
    * With `singleBlock` (Alt+click), only that block is read; Play then continues from the next block.
    */
   async playFrom(blockId: string, level?: ReadLevel, singleBlock = false): Promise<void> {
-    const index = findIndex(this.blocks, blockId);
+    let index = findIndex(this.blocks, blockId);
     if (index < 0) {
       return;
+    }
+    // When only the size of a table is read, a click on a row reads that. The table comes before its rows.
+    while (this.blocks[index].kind === "tableRow" && this.synthesizer.plan(this.blocks[index]) === undefined) {
+      index--;
     }
     this.startIndex = index;
     await this.playIndex(index, level, singleBlock);

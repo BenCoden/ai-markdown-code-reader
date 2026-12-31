@@ -52,16 +52,13 @@ describe("speakProse", function () {
     assert.equal(speakProse("> Spoken text here", DICT), "Spoken text here.");
   });
 
-  it("announces tables", function () {
-    assert.equal(speakProse("| a | b |\n|--|--|\n| 1 | 2 |\n| 3 | 4 |", DICT), "Table, 3 rows, 2 columns.");
-  });
-
   it("replaces arrows and ranges", function () {
     assert.equal(speakProse("Input -> output, pages 3-5", DICT), "Input to output, pages 3 to 5.");
   });
 
   it("drops raw HTML", function () {
     assert.equal(speakProse("Hello <br> world", DICT), "Hello world.");
+    assert.equal(speakProse("Hello<br>world", DICT), "Hello world.");
   });
 });
 

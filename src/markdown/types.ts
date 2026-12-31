@@ -1,9 +1,11 @@
-export type BlockKind = "heading" | "paragraph" | "listItem" | "blockquote" | "table" | "code";
+import type { Table, TableRow } from "mdast";
+
+export type BlockKind = "heading" | "paragraph" | "listItem" | "blockquote" | "table" | "tableRow" | "code";
 export type CodeLanguage = "csharp" | "xml" | "other";
 
 /** One clickable, readable unit of a Markdown document. */
 export interface BlockModel {
-  /** Stable ID: hash of kind and normalized source text, plus an occurrence index. */
+  /** Stable ID: hash of kind and normalized source text (a table: its header), plus an occurrence index. */
   id: string;
   kind: BlockKind;
   /** Raw Markdown source of the block. */
@@ -19,4 +21,8 @@ export interface BlockModel {
   lineCount?: number;
   /** Heading level 1-6. Headings only. */
   depth?: number;
+  /** The table itself, or the one a row is in. */
+  table?: Table;
+  /** Table rows only. */
+  row?: TableRow;
 }

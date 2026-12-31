@@ -108,7 +108,7 @@ Acceptance criteria:
 | E4-1 | Headings, paragraphs, lists, block quotes and tables are converted to natural spoken text. | P0 | M |
 | E4-2 | Links read their text only; bare URLs are spoken as "link". Images read their alt text or are skipped. | P0 | S |
 | E4-3 | Inline `code` is spoken using the C# naming rules (PascalCase split, pronunciation dictionary). Operators are spoken as at the Full level when it is clearly C#: `x != null` is "x is not null". Otherwise symbols are left out. | P1 | S |
-| E4-4 | Tables are announced ("Table, 4 rows, 3 columns") and can be read row by row on click. | P2 | M |
+| E4-4 | Tables are announced ("Table, 4 rows, 3 columns. Columns: Setting, Default, Description.") and read row by row: "Setting: speed. Default: 1." The header isn't counted as a row. Each row is a block, so it can be clicked, highlighted and cached on its own. Empty cells are skipped. `readAloud.tables` leaves out the column names in the rows (`values`), or reads only the size (`announce`). | P2 | M |
 
 ### Epic E5 — C# Code Reading
 
@@ -294,7 +294,7 @@ test/
 ### 9.4 Core Types
 
 ```ts
-type BlockKind = "heading" | "paragraph" | "listItem" | "blockquote" | "table" | "code";
+type BlockKind = "heading" | "paragraph" | "listItem" | "blockquote" | "table" | "tableRow" | "code";
 type CodeLanguage = "csharp" | "xml" | "other";
 type ReadLevel = "summary" | "signatures" | "full";
 
@@ -304,12 +304,14 @@ interface SourceSpan {
 }
 
 interface BlockModel {
-  id: string;                  // stable: hash of kind + normalized source text
+  id: string;                  // stable: hash of kind + normalized source text (a table: its header)
   kind: BlockKind;
   sourceText: string;
   sourceStart: number;         // offset in the whole document
   language?: CodeLanguage;     // code blocks only
   lineCount?: number;
+  table?: Table;               // tables and table rows: the parsed table
+  row?: TableRow;              // table rows only
 }
 
 interface SpeechSegment {
@@ -579,6 +581,7 @@ The values of passwords, keys and tokens are never read, at any level, in C#, XM
 | `<Password>x</Password>`, `<user password="x"/>`, `<add key="ApiKey" value="x"/>`, `<data name="ApiKey"><value>x</value></data>` | "hidden" in place of the value |
 | `Server=db;User Id=sa;Password=x;`, `?api_key=x`, `user:x@host`, `Bearer x`, `"password": "x"` inside any text | Only that part is "hidden" |
 | "The password is `x`", "**Password:** `x`", "set the token to x1" in text and comments | "hidden" for code, for text in quotes, and for a word with a digit or symbol in it. "The password is required" is read. |
+| A table with a column "Password", or with "Password" in a cell and the value after it in the same row | "hidden" for the value. Columns about the setting, such as "Description" and "Type", are read, except for a single word with a digit or symbol in it. |
 | Known key formats, such as `ghp_...`, `sk-...` and signed web tokens | "hidden" |
 | `config["ApiKey"]`, `GetSecret("name")`, `PasswordLength`, `publicKeyToken`, `true`, `false`, empty text | Read as usual: not a secret |
 
@@ -724,6 +727,7 @@ ElevenLabs (opt-in):
 | `readAloud.speed` | 0.5–2.5 | 1.0 |
 | `readAloud.highlight` | `"word" \| "sentence" \| "none"` | `"word"` |
 | `readAloud.autoOpenReader` | boolean | false |
+| `readAloud.tables` | `"labels" \| "values" \| "announce"` | `"labels"` |
 | `readAloud.code.defaultLevel` | `"skip" \| "summary" \| "signatures" \| "full"` | `"summary"` |
 | `readAloud.code.otherLanguages` | `"announce" \| "silent"` | `"announce"` |
 | `readAloud.csharp.readAccessModifiers` | boolean | false |

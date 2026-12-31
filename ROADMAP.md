@@ -38,6 +38,7 @@ Story IDs (E1-5, E8-2 and so on) match the requirements doc.
 - Done: optional auto-open of the Reader for Markdown files (E2-5).
 - Done: cache size display and a clear button (E3-8).
 - Done: inline `code` spoken with the C# naming rules (E4-3), with operators when it is clearly C# ([#21](https://github.com/BenCoden/ai-markdown-code-reader/issues/21)).
+- Done: tables read row by row, with the column name before each cell (E4-4, [#19](https://github.com/BenCoden/ai-markdown-code-reader/issues/19)).
 - Done: lint and integration tests in CI (E10-3).
 - Done: the ElevenLabs commands and settings are hidden until they work.
 
@@ -55,7 +56,6 @@ Story IDs (E1-5, E8-2 and so on) match the requirements doc.
 
 ### Later
 - Toolbar collapses to a pill when idle (E2-3).
-- Tables read row by row on click (E4-4).
 - Word highlighting mapped to code tokens (E5-6).
 
 ## Out of Scope

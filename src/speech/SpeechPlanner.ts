@@ -3,6 +3,8 @@ import type { ReadLevel, SpeechUnit } from "./types";
 import { lookUpWord } from "./Names";
 import { plural, speakInlineCode, speakProse } from "./ProseSpeaker";
 import { hideSecrets } from "./Secrets";
+import { speakTable, speakTableRow } from "./TableSpeaker";
+import type { TableReading } from "./TableSpeaker";
 import { splitSpeech } from "./SpeechParts";
 import { DEFAULT_CSHARP_SETTINGS } from "./csharp/CSharpOptions";
 import type { CSharpOptions, CSharpSettings } from "./csharp/CSharpOptions";
@@ -20,6 +22,8 @@ export interface PlannerOptions {
   pronunciation: Record<string, string>;
   codeDefaultLevel: "skip" | "summary" | "signatures" | "full";
   codeOtherLanguages: "announce" | "silent";
+  /** "labels" when left out. */
+  tables?: TableReading;
   /** Undefined when it could not be loaded; C# blocks are then announced by their line count. */
   csharpParser?: CSharpParser;
   /** The default settings when left out. */
@@ -44,9 +48,7 @@ export function planBlock(block: BlockModel, options: PlannerOptions, level?: Re
     spokenText = code.text;
     unitLevel = code.level;
   } else {
-    spokenText = speakProse(block.sourceText, options.pronunciation, function speakCode(code): string {
-      return speakInline(code, options);
-    });
+    spokenText = speakText(block, options);
   }
 
   if (spokenText.length === 0) {
@@ -59,6 +61,20 @@ export function planBlock(block: BlockModel, options: PlannerOptions, level?: Re
     parts: splitSpeech(spokenText),
     segments: [{ text: spokenText, source: { start: 0, end: block.sourceText.length }, pauseAfterMs: 400 }]
   };
+}
+
+function speakText(block: BlockModel, options: PlannerOptions): string {
+  const reading = options.tables ?? "labels";
+  if (block.table === undefined) {
+    return speakProse(block.sourceText, options.pronunciation, speakCode);
+  }
+  return block.row === undefined
+    ? speakTable(block.table, reading, options.pronunciation, speakCode)
+    : speakTableRow(block.table, block.row, reading, options.pronunciation, speakCode);
+
+  function speakCode(code: string): string {
+    return speakInline(code, options);
+  }
 }
 
 /** A word of your own list wins, also when it has operators in it. */

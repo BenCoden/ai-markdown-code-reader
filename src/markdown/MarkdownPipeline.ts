@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { unified } from "unified";
 import remarkParse from "remark-parse";
 import remarkGfm from "remark-gfm";
-import type { Root, RootContent, ListItem, List } from "mdast";
+import type { Root, RootContent, ListItem, List, Blockquote, Table, TableCell } from "mdast";
 import type { BlockKind, BlockModel } from "./types";
 import { detectLanguage } from "./LanguageDetector";
 
@@ -38,10 +38,14 @@ function collectBlocks(
       addBlock(node, "paragraph", markdown, blocks, seen, {});
       return;
     case "blockquote":
+      if (containsTable(node)) {
+        collectQuoteParts(node, markdown, blocks, seen);
+        return;
+      }
       addBlock(node, "blockquote", markdown, blocks, seen, {});
       return;
     case "table":
-      addBlock(node, "table", markdown, blocks, seen, {});
+      collectTable(node, markdown, blocks, seen);
       return;
     case "list":
       collectListItems(node, markdown, blocks, seen);
@@ -60,6 +64,39 @@ function collectBlocks(
     default:
       return;
   }
+}
+
+function containsTable(node: RootContent): boolean {
+  return node.type === "table" || ("children" in node && node.children.some(containsTable));
+}
+
+/** A quote is one block. With a table in it, its parts are blocks, so that each row can be one. */
+function collectQuoteParts(quote: Blockquote, markdown: string, blocks: BlockModel[], seen: Map<string, number>): void {
+  const first = blocks.length;
+  for (const child of quote.children) {
+    collectBlocks(child, markdown, blocks, seen);
+  }
+  for (const block of blocks.slice(first)) {
+    block.sourceText = block.sourceText.replace(/\n[ \t]*> ?/g, "\n");
+  }
+}
+
+/**
+ * The table's block is shown on its header, and each row with text in it is a block. The table's ID comes from its
+ * header only, so a changed or new row doesn't lose your place in the table.
+ */
+function collectTable(table: Table, markdown: string, blocks: BlockModel[], seen: Map<string, number>): void {
+  const [header, ...rows] = table.children;
+  addBlock(table, "table", markdown, blocks, seen, { table }, header);
+  for (const row of rows) {
+    if (row.children.some(hasContent)) {
+      addBlock(row, "tableRow", markdown, blocks, seen, { table, row });
+    }
+  }
+}
+
+function hasContent(cell: TableCell): boolean {
+  return cell.children.length > 0;
 }
 
 function collectListItems(
@@ -105,9 +142,9 @@ function addBlock(
   idTarget?: RootContent
 ): void {
   const start = node.position?.start.offset ?? 0;
-  const end = node.position?.end.offset ?? start;
-  const sourceText = markdown.slice(start, end);
-  const baseId = blockHash(kind, sourceText);
+  const sourceText = textOf(node, markdown);
+  const idText = kind === "table" ? textOf(idTarget ?? node, markdown) : sourceText;
+  const baseId = blockHash(kind, idText);
   const occurrence = seen.get(baseId) ?? 0;
   seen.set(baseId, occurrence + 1);
 
@@ -120,6 +157,10 @@ function addBlock(
   };
   blocks.push(block);
   attachBlockId(idTarget ?? node, block.id);
+}
+
+function textOf(node: RootContent, markdown: string): string {
+  return markdown.slice(node.position?.start.offset ?? 0, node.position?.end.offset ?? 0);
 }
 
 /** Stores the block ID on the mdast node so the HTML renderer can emit data-block-id. */

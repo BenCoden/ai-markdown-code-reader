@@ -2,6 +2,7 @@ import * as vscode from "vscode";
 import type { BudgetLimits } from "../tts/BudgetGuard";
 import { mergePronunciation } from "../speech/Pronunciation";
 import { DEFAULT_CSHARP_SETTINGS } from "../speech/csharp/CSharpOptions";
+import type { TableReading } from "../speech/TableSpeaker";
 import type { CSharpSettings } from "../speech/csharp/CSharpOptions";
 import { DEFAULT_XML_SETTINGS } from "../speech/xml/XmlOptions";
 import type { XmlSettings } from "../speech/xml/XmlOptions";
@@ -22,6 +23,7 @@ export interface ReadAloudSettings {
   claudeReadProgressUpdates: boolean;
   codeDefaultLevel: "skip" | "summary" | "signatures" | "full";
   codeOtherLanguages: "announce" | "silent";
+  tables: TableReading;
   csharp: CSharpSettings;
   xml: XmlSettings;
   pronunciation: Record<string, string>;
@@ -70,6 +72,7 @@ export class SettingsStore {
       claudeReadProgressUpdates: c.get("claude.readProgressUpdates", true),
       codeDefaultLevel: c.get("code.defaultLevel", "summary"),
       codeOtherLanguages: c.get("code.otherLanguages", "announce"),
+      tables: c.get("tables", "labels"),
       csharp: {
         readAccessModifiers: c.get("csharp.readAccessModifiers", DEFAULT_CSHARP_SETTINGS.readAccessModifiers),
         attributes: c.get("csharp.attributes", DEFAULT_CSHARP_SETTINGS.attributes),
