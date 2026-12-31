@@ -1,8 +1,9 @@
 import type { Node } from "web-tree-sitter";
-import { speakName } from "./CSharpOptions";
+import { mark, markToken, speakName, speakNode } from "./CSharpOptions";
 import type { CSharpOptions } from "./CSharpOptions";
 import { applyPronunciation } from "../Pronunciation";
 import { HIDDEN } from "../Secrets";
+import { withoutMarks } from "../SourceMarks";
 import { isSecretText, readTextParts } from "./CSharpSecrets";
 import { findLinqPhrase } from "./CSharpLinq";
 import { speakPattern } from "./CSharpPatterns";
@@ -43,7 +44,7 @@ const CHARACTERS: Record<string, string> = {
 export function speakExpression(node: Node, options: CSharpOptions): string {
   switch (node.type) {
     case "identifier":
-      return speakName(node.text, options);
+      return speakNode(node, options);
     case "generic_name":
     case "predefined_type":
     case "qualified_name":
@@ -52,7 +53,7 @@ export function speakExpression(node: Node, options: CSharpOptions): string {
       return speakType(node, options);
     case "integer_literal":
     case "real_literal":
-      return speakNumber(node.text);
+      return mark(speakNumber(node.text), node, options);
     case "string_literal":
     case "verbatim_string_literal":
     case "raw_string_literal":
@@ -60,7 +61,7 @@ export function speakExpression(node: Node, options: CSharpOptions): string {
       return speakText(node, options);
     case "character_literal": {
       const character = node.text.slice(1, -1);
-      return CHARACTERS[character] ?? "'" + character + "'";
+      return mark(CHARACTERS[character] ?? "'" + character + "'", node, options);
     }
     case "parenthesized_expression":
     case "checked_expression":
@@ -68,7 +69,7 @@ export function speakExpression(node: Node, options: CSharpOptions): string {
     case "member_access_expression":
       return speakMemberAccess(node, options);
     case "member_binding_expression":
-      return speakName(node.childForFieldName("name")?.text ?? "", options);
+      return speakNode(node.childForFieldName("name"), options);
     case "conditional_access_expression":
       return speakConditionalAccess(node, options);
     case "element_access_expression":
@@ -91,36 +92,36 @@ export function speakExpression(node: Node, options: CSharpOptions): string {
     case "assignment_expression":
       return speakAssignment(node, options);
     case "conditional_expression":
-      return "if " + speakField(node, "condition", options) + " then " + speakField(node, "consequence", options) + ", otherwise " + speakField(node, "alternative", options);
+      return "if " + speakField(node, "condition", options) + " " + markToken("then", node, "?", options) + " " + speakField(node, "consequence", options) + ", " + markToken("otherwise", node, ":", options) + " " + speakField(node, "alternative", options);
     case "is_pattern_expression":
-      return speakField(node, "expression", options) + " is " + speakPattern(node.childForFieldName("pattern"), options);
+      return speakField(node, "expression", options) + " " + markToken("is", node, "is", options) + " " + speakPattern(node.childForFieldName("pattern"), options);
     case "is_expression":
-      return speakField(node, "left", options) + " is " + withArticle(speakTypeField(node, "right", options));
+      return speakField(node, "left", options) + " " + markToken("is", node, "is", options) + " " + withArticle(speakTypeField(node, "right", options));
     case "as_expression":
-      return speakField(node, "left", options) + " as " + speakTypeField(node, "right", options);
+      return speakField(node, "left", options) + " " + markToken("as", node, "as", options) + " " + speakTypeField(node, "right", options);
     case "cast_expression":
       return speakField(node, "value", options) + " as " + speakTypeField(node, "type", options);
     case "await_expression":
-      return "await " + speakInner(node, options);
+      return markToken("await", node, "await", options) + " " + speakInner(node, options);
     case "ref_expression":
-      return "ref " + speakInner(node, options);
+      return markToken("ref", node, "ref", options) + " " + speakInner(node, options);
     case "throw_expression":
       return speakThrow(node, options);
     case "typeof_expression":
-      return "type of " + speakTypeField(node, "type", options);
+      return markToken("type of", node, "typeof", options) + " " + speakTypeField(node, "type", options);
     case "sizeof_expression":
-      return "size of " + speakTypeField(node, "type", options);
+      return markToken("size of", node, "sizeof", options) + " " + speakTypeField(node, "type", options);
     case "default_expression":
-      return ("default " + speakTypeField(node, "type", options)).trim();
+      return (markToken("default", node, "default", options) + " " + speakTypeField(node, "type", options)).trim();
     case "object_creation_expression":
-      return speakCreation(speakTypeField(node, "type", options), node.childForFieldName("arguments"), node.childForFieldName("initializer"), options);
+      return speakCreation(node, speakTypeField(node, "type", options), node.childForFieldName("arguments"), node.childForFieldName("initializer"), options);
     case "implicit_object_creation_expression":
       return speakImplicitCreation(node, "", options);
     case "array_creation_expression":
     case "implicit_array_creation_expression":
       return speakArrayCreation(node, options);
     case "anonymous_object_creation_expression":
-      return speakWith("new object", speakAssignedNames(node, options));
+      return speakWith(markToken("new", node, "new", options) + " object", speakAssignedNames(node, options));
     case "with_expression":
       return speakCopy(node, options);
     case "initializer_expression":
@@ -175,10 +176,11 @@ export function speakNumber(text: string): string {
 /** Text in quotes. The voice makes them a short pause. Filled-in values are read where they stand. */
 export function speakText(node: Node, options: CSharpOptions): string {
   if (isSecretText(node)) {
-    return HIDDEN;
+    return mark(HIDDEN, node, options);
   }
   let spoken = "";
-  for (const part of readTextParts(node)) {
+  const parts = readTextParts(node);
+  for (const part of parts) {
     if (typeof part !== "string") {
       spoken += speakInner(part, options);
     } else {
@@ -186,7 +188,15 @@ export function speakText(node: Node, options: CSharpOptions): string {
     }
   }
   const text = spoken.replace(/\s+/g, " ").trim();
-  return text.length === 0 ? "empty text" : "'" + text + "'";
+  if (text.length === 0) {
+    return mark("empty text", node, options);
+  }
+  // With filled-in values, each of those is a token of its own.
+  return "'" + (parts.some(isNode) ? text : mark(text, node, options)) + "'";
+}
+
+function isNode(part: string | Node): boolean {
+  return typeof part !== "string";
 }
 
 /** `variable = value`, `int x = value`: "new" takes the declared type. */
@@ -203,15 +213,16 @@ export function speakValue(value: Node, type: Node | null, options: CSharpOption
 /** "throw Argument Exception, 'Invalid id'". Arguments after the message are skipped. */
 export function speakThrow(node: Node, options: CSharpOptions): string {
   const thrown = partsOf(node)[0];
+  const verb = markToken(thrown === undefined ? "rethrow" : "throw", node, "throw", options);
   if (thrown === undefined) {
-    return "rethrow";
+    return verb;
   }
   if (thrown.type !== "object_creation_expression") {
-    return "throw " + speakExpression(thrown, options);
+    return verb + " " + speakExpression(thrown, options);
   }
   const list = thrown.childForFieldName("arguments");
   const message = list === null ? undefined : partsOf(list)[0];
-  return "throw " + speakTypeField(thrown, "type", options) + (message === undefined ? "" : ", " + speakExpression(message, options));
+  return verb + " " + speakTypeField(thrown, "type", options) + (message === undefined ? "" : ", " + speakExpression(message, options));
 }
 
 /** "order and true". */
@@ -226,7 +237,7 @@ export function speakInner(node: Node, options: CSharpOptions): string {
       return speakExpression(part, options);
     }
   }
-  return hasToken(node, "this") ? "this" : hasToken(node, "base") ? "base" : "";
+  return hasToken(node, "this") ? markToken("this", node, "this", options) : hasToken(node, "base") ? markToken("base", node, "base", options) : "";
 }
 
 function speakField(node: Node, field: string, options: CSharpOptions): string {
@@ -274,7 +285,7 @@ function speakConditionalAccess(node: Node, options: CSharpOptions): string {
   if (step !== undefined) {
     path.push(speakExpression(step, options));
   }
-  const possessive = owner + (owner.endsWith("s") ? "' " : "'s ");
+  const possessive = owner + (withoutMarks(owner).endsWith("s") ? "' " : "'s ");
   return possessive + path.join(", then ") + ", if " + (path.length > 1 ? "each part" : owner) + " exists";
 }
 
@@ -302,12 +313,12 @@ function speakInvocation(node: Node, options: CSharpOptions): string {
   }
   const args = list === null ? [] : partsOf(list);
   if (target.type === "identifier" && target.text === "nameof") {
-    return "name of " + speakArguments(list, options);
+    return mark("name of", target, options) + " " + speakArguments(list, options);
   }
   const owner = target.type === "member_access_expression" ? target.childForFieldName("expression") : null;
   if (owner !== null) {
     const isChained = owner.type === "invocation_expression" && owner.childForFieldName("function")?.type === "member_access_expression";
-    const phrase = findLinqPhrase(target.childForFieldName("name")?.text ?? "", args, isChained, options);
+    const phrase = findLinqPhrase(target.childForFieldName("name"), args, isChained, options);
     if (phrase !== undefined) {
       return phrase.replace("{}", function insertOwner(): string {
         return speakExpression(owner, options);
@@ -346,8 +357,8 @@ export function speakArgument(node: Node, options: CSharpOptions): string {
   if (value.length === 0) {
     value = speakInner(node, options);
   }
-  const direction = hasToken(node, "out") ? "out " : hasToken(node, "ref") ? "ref " : "";
-  return (name === null ? "" : speakName(name.text, options) + " ") + direction + value;
+  const direction = hasToken(node, "out") ? markToken("out", node, "out", options) + " " : hasToken(node, "ref") ? markToken("ref", node, "ref", options) + " " : "";
+  return (name === null ? "" : speakNode(name, options) + " ") + direction + value;
 }
 
 /** `var b` -> "b", `var (k, v)` -> "k and v". */
@@ -355,25 +366,31 @@ function speakDeclared(node: Node, options: CSharpOptions): string {
   const names: string[] = [];
   for (const name of node.descendantsOfType(["identifier", "discard"])) {
     if (name !== null && name.id !== node.childForFieldName("type")?.id) {
-      names.push(speakName(name.text, options));
+      names.push(speakNode(name, options));
     }
   }
   return joinAnd(names.filter(isFilled)) || "anything";
 }
 
 function speakBinary(node: Node, options: CSharpOptions): string {
-  const operator = node.childForFieldName("operator")?.text ?? "";
+  const sign = node.childForFieldName("operator");
+  const operator = sign?.text ?? "";
   const right = node.childForFieldName("right");
+
+  function markSign(spoken: string): string {
+    return sign === null ? spoken : mark(spoken, sign, options);
+  }
+
   if (right?.type === "null_literal" && (operator === "==" || operator === "!=")) {
-    return speakField(node, "left", options) + (operator === "==" ? " is null" : " is not null");
+    return speakField(node, "left", options) + " " + markSign(operator === "==" ? "is" : "is not") + " " + mark("null", right, options);
   }
   if (operator === "??") {
-    return speakField(node, "left", options) + ", or " + speakField(node, "right", options) + " if null";
+    return speakField(node, "left", options) + ", " + markSign("or") + " " + speakField(node, "right", options) + " " + markSign("if null");
   }
   const left = node.childForFieldName("left");
   const spokenLeft = speakField(node, "left", options) + (left !== null && isGroup(left) ? "," : "");
   const spokenRight = right !== null && isGroup(right) ? ", " + speakField(node, "right", options) + "," : " " + speakField(node, "right", options);
-  return spokenLeft + " " + (BINARY_OPERATORS[operator] ?? operator) + spokenRight;
+  return spokenLeft + " " + markSign(BINARY_OPERATORS[operator] ?? operator) + spokenRight;
 }
 
 /** Parentheses that change the meaning become short pauses: `(a + b) * c` -> "a plus b, times c". */
@@ -390,27 +407,33 @@ function speakUnary(node: Node, options: CSharpOptions): string {
   const operand = partsOf(node)[0];
   const value = operand === undefined ? speakInner(node, options) : speakExpression(operand, options);
   if (operator === "++" || operator === "--") {
-    return (operator === "++" ? "increment " : "decrement ") + value;
+    return markToken(operator === "++" ? "increment" : "decrement", node, operator, options) + " " + value;
   }
   if (node.type === "postfix_unary_expression") {
     // `x!` only silences a warning.
     return value;
   }
   if (operator === "^") {
-    return value + " from the end";
+    return value + " " + markToken("from the end", node, operator, options);
   }
   const group = operand !== undefined && isGroup(operand);
-  return ((UNARY_OPERATORS[operator] ?? "") + (group ? ", " : " ") + value + (group ? "," : "")).trim();
+  return (markToken(UNARY_OPERATORS[operator] ?? "", node, operator, options) + (group ? ", " : " ") + value + (group ? "," : "")).trim();
 }
 
 /** "set total to zero", "add 5 to total". `a = b = c` sets both. */
 function speakAssignment(node: Node, options: CSharpOptions): string {
-  const operator = node.childForFieldName("operator")?.text ?? "=";
+  const sign = node.childForFieldName("operator");
+  const operator = sign?.text ?? "=";
   const target = speakField(node, "left", options);
   const right = node.childForFieldName("right");
   if (right === null) {
     return target;
   }
+
+  function markSign(spoken: string): string {
+    return sign === null ? spoken : mark(spoken, sign, options);
+  }
+
   if (operator === "=") {
     const targets = [target];
     let value: Node = right;
@@ -420,40 +443,41 @@ function speakAssignment(node: Node, options: CSharpOptions): string {
     }
     const names = targets.filter(isFilled);
     // `_ = Save()` ignores the result.
-    return names.length === 0 ? speakExpression(value, options) : "set " + joinAnd(names) + " to " + speakExpression(value, options);
+    return names.length === 0 ? speakExpression(value, options) : "set " + joinAnd(names) + " " + (names.length === 1 ? markSign("to") : "to") + " " + speakExpression(value, options);
   }
   const value = speakExpression(right, options);
   switch (operator) {
     case "+=":
       if (right.type === "lambda_expression" || right.type === "anonymous_method_expression") {
         // Its body is long, and "to" after it would sound like part of it.
-        return "add to " + target + ", " + value;
+        return markSign("add to") + " " + target + ", " + value;
       }
-      return "add " + value + " to " + target;
+      return markSign("add") + " " + value + " " + markSign("to") + " " + target;
     case "-=":
-      return "subtract " + value + " from " + target;
+      return markSign("subtract") + " " + value + " " + markSign("from") + " " + target;
     case "*=":
-      return "multiply " + target + " by " + value;
+      return markSign("multiply") + " " + target + " " + markSign("by") + " " + value;
     case "/=":
-      return "divide " + target + " by " + value;
+      return markSign("divide") + " " + target + " " + markSign("by") + " " + value;
     case "??=":
-      return "if " + target + " is null, set it to " + value;
+      return "if " + target + " " + markSign("is null, set it to") + " " + value;
     default:
-      return "set " + target + " to " + target + " " + (BINARY_OPERATORS[operator.slice(0, -1)] ?? "") + " " + value;
+      return "set " + target + " to " + target + " " + markSign(BINARY_OPERATORS[operator.slice(0, -1)] ?? "") + " " + value;
   }
 }
 
 /** "new Order, with I D 5 and Name 'A'", "a new list of int: 1, 2, 3". */
-function speakCreation(type: string, list: Node | null, initializer: Node | null, options: CSharpOptions): string {
+function speakCreation(node: Node, type: string, list: Node | null, initializer: Node | null, options: CSharpOptions): string {
+  const verb = markToken("new", node, "new", options);
   const args = list === null ? [] : speakAll(partsOf(list), options);
   const items = initializer === null ? [] : partsOf(initializer);
   if (items.length > 0 && items[0].type !== "assignment_expression") {
-    return speakWith("a new " + type, args) + ": " + speakItems(items, options);
+    return speakWith("a " + verb + " " + type, args) + ": " + speakItems(items, options);
   }
   for (const item of items) {
     args.push(speakInitializerItem(item, options));
   }
-  return speakWith("new " + type, args);
+  return speakWith(verb + " " + type, args);
 }
 
 function speakImplicitCreation(node: Node, type: string, options: CSharpOptions): string {
@@ -466,7 +490,7 @@ function speakImplicitCreation(node: Node, type: string, options: CSharpOptions)
       initializer = part;
     }
   }
-  return speakCreation(type.length === 0 ? "object" : type, list, initializer, options);
+  return speakCreation(node, type.length === 0 ? "object" : type, list, initializer, options);
 }
 
 function speakArrayCreation(node: Node, options: CSharpOptions): string {
@@ -479,7 +503,7 @@ function speakArrayCreation(node: Node, options: CSharpOptions): string {
   }
   const rank = type?.childForFieldName("rank") ?? null;
   const size = speakArguments(rank, options);
-  return "new " + spokenType + (size.length === 0 ? "" : " of size " + size);
+  return markToken("new", node, "new", options) + " " + spokenType + (size.length === 0 ? "" : " of size " + size);
 }
 
 function speakList(what: string, node: Node, options: CSharpOptions): string {
@@ -559,7 +583,7 @@ function speakLambda(node: Node, options: CSharpOptions): string {
   if (parameters !== null) {
     const list = parameters.type === "parameter_list" ? partsOf(parameters) : [parameters];
     for (const parameter of list) {
-      names.push(speakName(parameter.childForFieldName("name")?.text ?? parameter.text, options));
+      names.push(speakNode(parameter.childForFieldName("name") ?? parameter, options));
     }
   }
   const known = names.filter(isFilled);
@@ -612,14 +636,14 @@ function speakSwitchExpression(node: Node, options: CSharpOptions): string {
     }
     const parts = partsOf(part);
     const result = speakExpression(parts[parts.length - 1], options);
-    const condition = parts.length > 2 ? ", when " + speakInner(parts[1], options) + "," : "";
+    const condition = parts.length > 2 ? ", " + markToken("when", parts[1], "when", options) + " " + speakInner(parts[1], options) + "," : "";
     if (parts[0].type === "discard" && condition.length === 0) {
-      arms.push("otherwise " + result);
+      arms.push(mark("otherwise", parts[0], options) + " " + result);
     } else {
-      arms.push(speakPattern(parts[0], options) + condition + " gives " + result);
+      arms.push(speakPattern(parts[0], options) + condition + " " + markToken("gives", part, "=>", options) + " " + result);
     }
   }
-  return "depending on " + value + ": " + arms.join(", ");
+  return markToken("depending on", node, "switch", options) + " " + value + ": " + arms.join(", ");
 }
 
 const QUERY_WORDS: Record<string, string> = { where_clause: "where", select_clause: "select", order_by_clause: "sort by", group_clause: "group", let_clause: "let", join_clause: "join" };
@@ -631,15 +655,16 @@ function speakQuery(node: Node, options: CSharpOptions): string {
     const parts = partsOf(clause);
     if (clause.type === "from_clause") {
       const name = clause.childForFieldName("name");
-      clauses.push("for each " + speakName(name?.text ?? "", options) + " in " + (parts.length === 0 ? "" : speakExpression(parts[parts.length - 1], options)));
+      clauses.push(markToken("for each", clause, "from", options) + " " + speakNode(name, options) + " " + markToken("in", clause, "in", options) + " " + (parts.length === 0 ? "" : speakExpression(parts[parts.length - 1], options)));
     } else if (clause.type === "order_by_clause") {
-      clauses.push("sort by " + joinAnd(speakAll(parts, options)) + (hasToken(clause, "descending") ? ", descending" : ""));
+      clauses.push(markToken("sort by", clause, "orderby", options) + " " + joinAnd(speakAll(parts, options)) + (hasToken(clause, "descending") ? ", " + markToken("descending", clause, "descending", options) : ""));
     } else if (clause.type === "group_clause") {
-      clauses.push("group " + speakAll(parts, options).join(" by "));
+      clauses.push(markToken("group", clause, "group", options) + " " + speakAll(parts, options).join(" " + markToken("by", clause, "by", options) + " "));
     } else if (clause.type === "let_clause") {
       clauses.push(speakAll(parts, options).join(" equals "));
     } else {
-      clauses.push(((QUERY_WORDS[clause.type] ?? "") + " " + speakAll(parts, options).join(" ")).trim());
+      const word = QUERY_WORDS[clause.type] ?? "";
+      clauses.push((markToken(word, clause, word, options) + " " + speakAll(parts, options).join(" ")).trim());
     }
   }
   return clauses.join(", ");
@@ -652,8 +677,10 @@ export function speakUnknown(node: Node, options: CSharpOptions): string {
     return speakAll(parts, options).join(" ");
   }
   const spoken: string[] = [];
-  for (const token of node.text.match(/[\p{L}_][\p{L}\p{M}\w]*|\d+(?:\.\d+)?/gu) ?? []) {
-    spoken.push(speakName(token, options));
+  for (const token of node.text.matchAll(/[\p{L}_][\p{L}\p{M}\w]*|\d+(?:\.\d+)?/gu)) {
+    const start = node.startIndex + token.index;
+    const word = speakName(token[0], options);
+    spoken.push(options.marks === undefined ? word : options.marks.add(word, start, start + token[0].length));
   }
   return spoken.join(" ");
 }

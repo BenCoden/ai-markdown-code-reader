@@ -1,6 +1,6 @@
 import type { Node } from "web-tree-sitter";
 import { speakCount } from "../Names";
-import { speakName } from "./CSharpOptions";
+import { speakName, speakNode } from "./CSharpOptions";
 import type { CSharpOptions } from "./CSharpOptions";
 import type { CSharpParser } from "./CSharpParser";
 import { textWithoutSecrets } from "./CSharpSecrets";
@@ -135,11 +135,15 @@ function speakMembers(outline: Outline, options: CSharpOptions, nameAll: boolean
 }
 
 /** Overloads are named once. */
-export function listNames(names: string[], options: CSharpOptions): string {
-  const unique = Array.from(new Set(names));
+export function listNames(names: Array<string | Node>, options: CSharpOptions): string {
+  const known = new Map<string, string | Node>();
+  for (const name of names) {
+    known.set(typeof name === "string" ? name : name.text, name);
+  }
+  const unique = Array.from(known.values());
   const spoken: string[] = [];
   for (const name of unique.slice(0, MAX_NAMES)) {
-    spoken.push(speakName(name, options));
+    spoken.push(typeof name === "string" ? speakName(name, options) : speakNode(name, options));
   }
   const rest = unique.length - spoken.length;
   return spoken.join(", ") + (rest > 0 ? ", and " + rest + " more" : "");

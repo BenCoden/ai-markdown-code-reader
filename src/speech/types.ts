@@ -6,6 +6,23 @@ export interface SourceSpan {
   end: number;
 }
 
+/** A piece of code that is spoken as one thing: a name, an operator, a text. */
+export interface SourceToken {
+  /** Which piece of inline code in the block it is in. 0 in a code block. */
+  code: number;
+  /** Offsets in that code. */
+  start: number;
+  end: number;
+  text: string;
+}
+
+export interface SpokenToken {
+  /** Offsets in `spokenText`. */
+  start: number;
+  end: number;
+  source: SourceToken;
+}
+
 export interface SpeechSegment {
   /** Spoken words. */
   text: string;
@@ -23,4 +40,6 @@ export interface SpeechUnit {
   spokenText: string;
   /** `spokenText` in the pieces that are fetched and played one after another. Short texts have one. */
   parts: string[];
+  /** The words of `spokenText` that are tokens of the code, in order. Only worked out when the block is played. */
+  tokens?(): SpokenToken[];
 }

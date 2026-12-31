@@ -1,3 +1,5 @@
+import type { SourceMarks } from "./SourceMarks";
+
 /**
  * Passwords and keys in code are never read. "hidden" is said instead, so the value reaches neither the voice
  * service nor the audio cache (requirements section 10.6).
@@ -83,10 +85,12 @@ function hideStatedValues(text: string): string {
 }
 
 /** `key="ApiKey" value="x"`, when it is text and not parsed as XML. */
-export function hidePairs(text: string): string {
-  return text.replace(/(\b(?:key|name)\s*=\s*(["'])([^"'<>]*)\2\s+value\s*=\s*)(?:"[^"]*"?|'[^']*'?)/gi, function hide(found: string, start: string, _quote: string, name: string): string {
+export function hidePairs(text: string, marks?: SourceMarks): string {
+  const pairs = /(\b(?:key|name)\s*=\s*(["'])([^"'<>]*)\2\s+value\s*=\s*)(?:"[^"]*"?|'[^']*'?)/gi;
+  function hide(found: string, start: string, _quote: string, name: string): string {
     return isSecretName(name) ? start + HIDDEN : found;
-  });
+  }
+  return marks === undefined ? text.replace(pairs, hide) : marks.replace(text, pairs, hide);
 }
 
 function hideNamedValues(text: string, isProse: boolean): string {

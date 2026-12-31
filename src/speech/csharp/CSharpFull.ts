@@ -1,5 +1,5 @@
 import type { Node } from "web-tree-sitter";
-import { speakName } from "./CSharpOptions";
+import { mark, markToken, speakName } from "./CSharpOptions";
 import type { CSharpOptions } from "./CSharpOptions";
 import { speakDottedName } from "../Names";
 import { speakDocs } from "./CSharpDocs";
@@ -18,7 +18,7 @@ const ACCESSORS = ["get", "set", "init", "add", "remove"];
  * Undefined when the code can't be understood.
  */
 export function speakCSharpFull(code: string, parser: CSharpParser, options: CSharpOptions): string | undefined {
-  const parsed = parser.parse(code);
+  const parsed = parser.parse(code, options.marks);
   if (parsed === undefined) {
     return undefined;
   }
@@ -59,7 +59,7 @@ function speakNodes(nodes: Node[], parent: Node | undefined, options: CSharpOpti
 
   for (const node of nodes) {
     if (isDocumentation(node)) {
-      docs = speakDocs(node.text, options);
+      docs = speakDocs(node, options);
       continue;
     }
     if (node.type === "using_directive") {
@@ -100,7 +100,9 @@ function speakDeclaration(node: Node, docs: CSharpDocs, parent: Node | undefined
   switch (node.type) {
     case "namespace_declaration":
     case "file_scoped_namespace_declaration": {
-      sentences.push(sentence("namespace " + speakDottedName(node.childForFieldName("name")?.text ?? "", options.words)));
+      const name = node.childForFieldName("name");
+      const spoken = name === null ? "" : mark(speakDottedName(name.text, options.words), name, options);
+      sentences.push(sentence(markToken("namespace", node, "namespace", options) + " " + spoken));
       const body = node.childForFieldName("body");
       speakNodes(body === null ? partsAfterName(node) : body.namedChildren, undefined, options, sentences);
       return;
@@ -155,7 +157,7 @@ function speakAccessors(list: Node | null, options: CSharpOptions, sentences: st
     const kind = ACCESSORS.find(function isKind(name) { return hasToken(accessor, name); }) ?? "";
     const before = sentences.length;
     speakBody(body, kind === "get", options, sentences);
-    sentences.splice(before, 0, sentence(kind, ":"));
+    sentences.splice(before, 0, sentence(markToken(kind, accessor, kind, options), ":"));
     if (sentences.length === before + 1) {
       sentences.push("Do nothing.");
     }

@@ -1,5 +1,6 @@
 import { SaxesParser } from "saxes";
-import { speakName } from "./CSharpOptions";
+import type { Node } from "web-tree-sitter";
+import { mark, speakName } from "./CSharpOptions";
 import type { CSharpOptions } from "./CSharpOptions";
 import { replaceSymbols, speakInlineCode } from "../ProseSpeaker";
 import { applyPronunciation } from "../Pronunciation";
@@ -23,13 +24,14 @@ interface Section {
 const SKIPPED_TAGS = new Set(["code", "example"]);
 
 /** Reads `///` and `/** ... *\/` comments (requirements section 10.3). Broken tags are read with a best effort. */
-export function speakDocs(comment: string, options: CSharpOptions): CSharpDocs {
+export function speakDocs(comment: Node, options: CSharpOptions): CSharpDocs {
   const docs: CSharpDocs = { summary: "", details: [] };
-  for (const section of readSections(stripMarkers(comment), options)) {
-    const text = endSentence(section.text);
-    if (text.length === 0) {
+  for (const section of readSections(stripMarkers(comment.text), options)) {
+    const spoken = endSentence(section.text);
+    if (spoken.length === 0) {
       continue;
     }
+    const text = mark(spoken, comment, options);
     if (section.tag === "summary") {
       docs.summary = text;
     } else if (section.tag === "param") {

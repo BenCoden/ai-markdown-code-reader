@@ -119,7 +119,7 @@ Acceptance criteria:
 | E5-3 | Signatures level: each member's signature plus its `<summary>` text. | P1 | M |
 | E5-4 | Full level: every statement in plain English, following section 10. | P1 | XL |
 | E5-5 | Partial snippets (a lone method, statement or loop) are read correctly. | P0 | M |
-| E5-6 | Word highlighting maps to the actual code token being spoken. | P2 | L |
+| E5-6 | In Signatures and Full of C# and XML, and in inline code, the code token being spoken is highlighted: "Get Order By I D" highlights `GetOrderById`. Words the reader adds highlight only the block, and so does a word whose place isn't sure. Summary and prose have no word highlight. | P2 | L |
 
 ### Epic E6 — XML Code Reading
 
@@ -325,6 +325,20 @@ interface SpeechUnit {
   level: ReadLevel;
   segments: SpeechSegment[];
   spokenText: string;          // segments joined; this is what is synthesized and hashed
+  tokens?(): SpokenToken[];    // which words are tokens of the code; worked out when the block is played
+}
+
+interface SpokenToken {
+  start: number;               // offsets in spokenText
+  end: number;
+  source: SourceToken;
+}
+
+interface SourceToken {
+  code: number;                // which piece of inline code in the block; 0 in a code block
+  start: number;               // offsets in that code
+  end: number;
+  text: string;
 }
 
 interface WordTiming {
@@ -332,6 +346,7 @@ interface WordTiming {
   spokenEnd: number;
   startMs: number;
   endMs: number;
+  source?: SourceToken;        // added when it is played, not saved in the cache
 }
 
 interface SynthesisResult {
@@ -391,8 +406,8 @@ Webview security: a strict CSP (`default-src 'none'`, scripts by nonce, `media-s
 
 - The audio plays in the webview's `<audio>` element. A click in the webview counts as the user gesture that permits playback.
 - Speed uses `audio.playbackRate`, which keeps pitch by default (`preservesPitch`). No re-synthesis happens on a speed change.
-- Highlighting: on `timeupdate` plus a `requestAnimationFrame` loop, find the active `WordTiming` (binary search), map `spokenStart` to the matching `SpeechSegment`, map that to its `SourceSpan`, then to a DOM range.
-- The rendered prose wraps words in `<span data-o="start-end">`. Code blocks render each tree-sitter leaf token as a span with source offsets.
+- Highlighting: a `requestAnimationFrame` loop finds the active `WordTiming`. Its `source` becomes a DOM range, shown with the CSS Custom Highlight API, so the page itself doesn't change. When the text at that place isn't the token's, nothing is highlighted.
+- The planner finds the tokens by speaking the block a second time, with a private character behind the words of each token. Without those characters the text must be exactly the spoken text; if not, the block has no tokens.
 - Gapless continuation: the next block's audio is preloaded in a second `<audio>` element when the current one passes 70%.
 - Read-ahead: Edge defaults to 2 blocks; ElevenLabs defaults to 0 (maximum 1).
 

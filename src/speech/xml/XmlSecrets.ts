@@ -1,4 +1,5 @@
 import { HIDDEN, hidePairs, isPlainSetting, isSecretName } from "../Secrets";
+import type { SourceMarks } from "../SourceMarks";
 import type { XmlElement } from "./XmlParser";
 
 /** Attributes that give an element its name: `<add key="ApiKey" value="x"/>`, `<Setter Property="Password" ...>`. */
@@ -12,13 +13,21 @@ const DESCRIBED = /^(?:(?:xs|xsd):.*|param|typeparam)$/;
 const NAMING_ELEMENT = /^(?:.*[:_-])?(?:key|name)$/i;
 
 /** The parser can lose track in broken XML, so the plain cases are hidden before it runs. */
-export function hideInMarkup(xml: string): string {
-  const safe = hidePairs(xml).replace(/(?<![\w:.-])([\w:.-]{1,80})(\s*=\s*)(?:"([^"<]*)"|'([^'<]*)')/g, function hide(found: string, name: string, sign: string, double: string | undefined, single: string | undefined): string {
+export function hideInMarkup(xml: string, marks?: SourceMarks): string {
+  const values = /(?<![\w:.-])([\w:.-]{1,80})(\s*=\s*)(?:"([^"<]*)"|'([^'<]*)')/g;
+  const texts = /<([\w:.-]+)>([^<]+)/g;
+
+  function hideValue(found: string, name: string, sign: string, double: string | undefined, single: string | undefined): string {
     return isSecretTag(name) && !isPlainSetting(double ?? single ?? "") ? name + sign + "\"" + HIDDEN + "\"" : found;
-  });
-  return safe.replace(/<([\w:.-]+)>([^<]+)/g, function hide(found: string, name: string, text: string): string {
+  }
+  function hideText(found: string, name: string, text: string): string {
     return isSecretTag(name) && !DESCRIBED.test(name) && !isPlainSetting(text) ? "<" + name + ">" + HIDDEN : found;
-  });
+  }
+
+  if (marks === undefined) {
+    return hidePairs(xml).replace(values, hideValue).replace(texts, hideText);
+  }
+  return marks.replace(marks.replace(hidePairs(xml, marks), values, hideValue), texts, hideText);
 }
 
 /** True when the text in an element is a secret: `<Password>x</Password>`, `<data name="ApiKey"><value>x</value></data>`. */

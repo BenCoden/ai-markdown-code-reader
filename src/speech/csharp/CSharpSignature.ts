@@ -1,5 +1,5 @@
 import type { Node } from "web-tree-sitter";
-import { speakName } from "./CSharpOptions";
+import { mark, markToken, speakName, speakNode } from "./CSharpOptions";
 import type { CSharpOptions } from "./CSharpOptions";
 import { applyPronunciation } from "../Pronunciation";
 import { partsOf, speakArgument, speakInner, speakValue } from "./CSharpExpressions";
@@ -63,12 +63,14 @@ export function speakMember(node: Node, options: CSharpOptions, readValues = fal
     case "local_function_statement":
       return speakMethod(node, options);
     case "delegate_declaration":
-      return speakCallable(node, "delegate " + nameOf(node, options) + speakTypeParameters(node, options), options);
+      return speakCallable(node, markToken("delegate", node, "delegate", options) + " " + nameOf(node, options) + speakTypeParameters(node, options), options);
     case "indexer_declaration":
-      return speakCallable(node, "indexer", options);
+      return speakCallable(node, markToken("indexer", node, "this", options), options);
     case "operator_declaration": {
-      const symbol = node.childForFieldName("operator")?.text ?? "";
-      return speakCallable(node, "operator " + (OPERATOR_NAMES[symbol] ?? speakName(symbol, options)), options);
+      const operator = node.childForFieldName("operator");
+      const symbol = operator?.text ?? "";
+      const spoken = OPERATOR_NAMES[symbol] ?? speakName(symbol, options);
+      return speakCallable(node, markToken("operator", node, "operator", options) + " " + (operator === null ? spoken : mark(spoken, operator, options)), options);
     }
     case "conversion_operator_declaration":
       return speakConversion(node, options);
@@ -81,9 +83,9 @@ export function speakMember(node: Node, options: CSharpOptions, readValues = fal
     case "property_declaration":
       return speakVariable(node, "property", nameOf(node, options), node.childForFieldName("type"), readValues ? speakPropertyValue(node, options) : speakAccess(node), options);
     case "event_declaration":
-      return speakVariable(node, "event", nameOf(node, options), node.childForFieldName("type"), "", options);
+      return speakVariable(node, markToken("event", node, "event", options), nameOf(node, options), node.childForFieldName("type"), "", options);
     case "event_field_declaration":
-      return speakFields(node, "event", readValues, options);
+      return speakFields(node, markToken("event", node, "event", options), readValues, options);
     case "field_declaration":
     case "local_declaration_statement":
       return speakFields(node, "field", readValues, options);
@@ -94,9 +96,10 @@ export function speakMember(node: Node, options: CSharpOptions, readValues = fal
 
 /** "Class Admin, inherits from User, implements I Auditable." */
 export function speakTypeDeclaration(node: Node, options: CSharpOptions): string {
-  let spoken = capitalize(speakModifiers(node, options) + TYPE_KINDS[node.type].toLowerCase()) + " " + nameOf(node, options) + speakTypeParameters(node, options);
+  const kind = TYPE_KINDS[node.type].toLowerCase();
+  let spoken = capitalize(speakModifiers(node, options) + markToken(kind, node, kind, options)) + " " + nameOf(node, options) + speakTypeParameters(node, options);
   if (hasModifier(node, "readonly")) {
-    spoken += ", read-only";
+    spoken += ", " + markToken("read-only", node, "readonly", options);
   }
   const list = childOfType(node, "parameter_list");
   if (node.type === "record_declaration") {
@@ -190,7 +193,7 @@ function speakCallable(node: Node, what: string, options: CSharpOptions): string
 
 /** "Implicit conversion to int. Takes Money value." */
 function speakConversion(node: Node, options: CSharpOptions): string {
-  const kind = childOfType(node, "explicit") === null ? "Implicit" : "Explicit";
+  const kind = childOfType(node, "explicit") === null ? markToken("Implicit", node, "implicit", options) : markToken("Explicit", node, "explicit", options);
   const type = node.childForFieldName("type");
   const parameters = speakParameters(node.childForFieldName("parameters"), options);
   return kind + " conversion to " + (type === null ? "" : speakType(type, options)) + "." + (parameters === undefined ? "" : " " + parameters);
@@ -210,9 +213,9 @@ function speakFields(node: Node, what: string, readValues: boolean, options: CSh
     }
     const type = declaration.childForFieldName("type");
     const value = valueOf(variable);
-    let suffix = isConstant ? ", constant" : hasModifier(node, "readonly") ? ", read-only" : "";
+    let suffix = isConstant ? ", " + markToken("constant", node, "const", options) : hasModifier(node, "readonly") ? ", " + markToken("read-only", node, "readonly", options) : "";
     if (value !== undefined && (readValues || (isConstant && isPlainValue(value)))) {
-      suffix += ", equals " + speakValue(value, type, options);
+      suffix += ", " + markToken("equals", variable, "=", options) + " " + speakValue(value, type, options);
     }
     sentences.push(speakVariable(node, what, nameOf(variable, options), type, suffix, options));
   }
@@ -254,9 +257,9 @@ function speakPropertyValue(node: Node, options: CSharpOptions): string {
     return speakAccess(node);
   }
   if (value.type === "arrow_expression_clause") {
-    return ", returns " + speakInner(value, options);
+    return ", " + markToken("returns", value, "=>", options) + " " + speakInner(value, options);
   }
-  return speakAccess(node) + ", equals " + speakValue(value, node.childForFieldName("type"), options);
+  return speakAccess(node) + ", " + markToken("equals", node, "=", options) + " " + speakValue(value, node.childForFieldName("type"), options);
 }
 
 /** A number, text, true, false or null, short enough to be part of a signature. */
@@ -274,7 +277,7 @@ export function returnsValue(node: Node): boolean {
 }
 
 function nameOf(node: Node, options: CSharpOptions): string {
-  return speakName(node.childForFieldName("name")?.text ?? "", options);
+  return speakNode(node.childForFieldName("name"), options);
 }
 
 export function childOfType(node: Node, type: string): Node | null {
@@ -304,7 +307,7 @@ function speakModifiers(node: Node, options: CSharpOptions): string {
     // Operators are always static, so that says nothing.
     const isSpoken = SPOKEN_MODIFIERS.has(child.text) && node.type !== "operator_declaration";
     if (isSpoken || (options.readAccessModifiers && ACCESS_MODIFIERS.has(child.text))) {
-      spoken += applyPronunciation(child.text, options.words) + " ";
+      spoken += mark(applyPronunciation(child.text, options.words), child, options) + " ";
     }
   }
   return spoken;
@@ -317,7 +320,7 @@ function speakTypeParameters(node: Node, options: CSharpOptions): string {
   }
   const names: string[] = [];
   for (const parameter of list.namedChildren) {
-    names.push(speakName(parameter.childForFieldName("name")?.text ?? parameter.text, options));
+    names.push(speakNode(parameter.childForFieldName("name") ?? parameter, options));
   }
   return ", generic in " + joinAnd(names);
 }
@@ -361,12 +364,12 @@ function readParameters(list: Node | null, options: CSharpOptions): Parameter[] 
     if (child.type === "parameter") {
       const type = child.childForFieldName("type");
       parameters.push({
-        type: speakDirection(child) + (type === null ? "" : speakType(type, options)),
-        name: speakName(child.childForFieldName("name")?.text ?? "", options)
+        type: speakDirection(child, options) + (type === null ? "" : speakType(type, options)),
+        name: speakNode(child.childForFieldName("name"), options)
       });
     } else if (child.type === "identifier" && looseType.length > 0) {
       // The parser puts the type and name of a `params` parameter directly in the list.
-      parameters.push({ type: looseType, name: speakName(child.text, options) });
+      parameters.push({ type: looseType, name: speakNode(child, options) });
       looseType = "";
     } else if (child.type !== "attribute_list" && child.type !== "comment") {
       looseType = speakType(child, options);
@@ -376,10 +379,10 @@ function readParameters(list: Node | null, options: CSharpOptions): Parameter[] 
 }
 
 /** `ref` and `out` change how a parameter is used, so they are read. */
-function speakDirection(parameter: Node): string {
+function speakDirection(parameter: Node, options: CSharpOptions): string {
   for (const child of parameter.namedChildren) {
     if (child.type === "modifier" && (child.text === "ref" || child.text === "out")) {
-      return child.text + " ";
+      return mark(child.text, child, options) + " ";
     }
   }
   return "";

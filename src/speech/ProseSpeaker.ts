@@ -1,25 +1,34 @@
 import { unified } from "unified";
 import remarkParse from "remark-parse";
 import remarkGfm from "remark-gfm";
-import type { Root, RootContent, PhrasingContent } from "mdast";
+import type { InlineCode, Root, RootContent, PhrasingContent } from "mdast";
 import { lookUpWord, speakDottedName } from "./Names";
 import { applyPronunciation } from "./Pronunciation";
+import type { SourceMarks } from "./SourceMarks";
 import { announcesSecret, HIDDEN, hideSecrets, isPlainSetting } from "./Secrets";
 
-export type CodeSpeaker = (code: string, pronunciation: Record<string, string>) => string;
+export type CodeSpeaker = (node: InlineCode, pronunciation: Record<string, string>) => string;
 
 /**
  * Converts a prose Markdown block (heading, paragraph, list item, blockquote) to spoken text
  * (requirements E4-1, E4-2, E4-3). Links read their text only; bare URLs become "link"; images read alt text.
  * `speakCode` reads inline code; `speakInlineCode` when left out.
  */
-export function speakProse(sourceText: string, pronunciation: Record<string, string>, speakCode: CodeSpeaker = speakInlineCode): string {
-  const tree = unified().use(remarkParse).use(remarkGfm).parse(stripListMarker(sourceText)) as Root;
+export function speakProse(sourceText: string, pronunciation: Record<string, string>, speakCode: CodeSpeaker = speakCodeNode): string {
+  const tree = parseProse(sourceText);
   const parts: string[] = [];
   for (const node of tree.children) {
     speakNode(node, pronunciation, parts, speakCode);
   }
   return tidy(parts.join(" "));
+}
+
+export function parseProse(sourceText: string): Root {
+  return unified().use(remarkParse).use(remarkGfm).parse(stripListMarker(sourceText)) as Root;
+}
+
+function speakCodeNode(node: InlineCode, pronunciation: Record<string, string>): string {
+  return speakInlineCode(node.value, pronunciation);
 }
 
 export function plural(count: number, word: string): string {
@@ -87,7 +96,7 @@ function speakPhrasing(node: PhrasingContent, pronunciation: Record<string, stri
     case "delete":
       return speakInline(node.children, pronunciation, speakCode, before);
     case "inlineCode":
-      return announcesSecret(before) && !isPlainSetting(node.value) ? HIDDEN : speakCode(node.value, pronunciation);
+      return announcesSecret(before) && !isPlainSetting(node.value) ? HIDDEN : speakCode(node, pronunciation);
     case "link": {
       const text = speakInline(node.children, pronunciation, speakCode).trim();
       if (text.length === 0 || looksLikeUrl(text) || text === node.url) {
@@ -115,24 +124,38 @@ function speakPhrasing(node: PhrasingContent, pronunciation: Record<string, stri
  * Inline code: identifiers and dotted names are spoken as words (`OrderService.GetById` -> "Order Service Get By I D");
  * anything else has its symbols dropped. `readAsync` false leaves out the "Async" at the end of names.
  */
-export function speakInlineCode(code: string, pronunciation: Record<string, string>, readAsync = true): string {
+export function speakInlineCode(code: string, pronunciation: Record<string, string>, readAsync = true, marks?: SourceMarks): string {
   const trimmed = hideSecrets(code.trim());
+  const isMarked = marks !== undefined && trimmed === code.trim();
+  const start = code.length - code.trimStart().length;
   const whole = lookUpWord(trimmed, pronunciation);
   if (whole !== undefined) {
-    return whole;
+    return isMarked ? marks.add(whole, start, start + trimmed.length) : whole;
   }
   if (/^[\p{L}_@][\p{L}\p{M}\w.]*(\(\))?$/u.test(trimmed)) {
-    return speakDottedName(withoutAsync(trimmed.replace(/^this\.|\(\)$/g, ""), readAsync), pronunciation);
+    return speakName(trimmed.replace(/\(\)$/, ""), 0);
   }
-  const tokens = trimmed.match(/\.?[\p{L}_][\p{L}\p{M}\w]*(?:\.[\p{L}_][\p{L}\p{M}\w]*)*|\d+(\.\d+)?/gu);
-  if (tokens === null) {
-    return "";
-  }
+  const tokens = Array.from(trimmed.matchAll(/\.?[\p{L}_][\p{L}\p{M}\w]*(?:\.[\p{L}_][\p{L}\p{M}\w]*)*|\d+(\.\d+)?/gu));
   const spoken: string[] = [];
   for (const token of tokens) {
-    spoken.push(/^\d/.test(token) ? token : speakDottedName(withoutAsync(token.replace(/^this\./, ""), readAsync), pronunciation));
+    spoken.push(/^\d/.test(token[0]) ? mark(token[0], token.index, token.index + token[0].length) : speakName(token[0], token.index));
   }
   return spoken.join(" ");
+
+  function mark(words: string, from: number, to: number): string {
+    return isMarked ? marks.add(words, start + from, start + to) : words;
+  }
+
+  function speakName(token: string, from: number): string {
+    const name = token.replace(/^this\./, "");
+    const read = withoutAsync(name, readAsync);
+    const nameStart = from + token.length - name.length;
+    if (read !== name) {
+      // The places of the parts have moved.
+      return mark(speakDottedName(read, pronunciation), nameStart, nameStart + name.length);
+    }
+    return speakDottedName(name, pronunciation, function markPart(words, partStart, partEnd) { return mark(words, nameStart + partStart, nameStart + partEnd); });
+  }
 }
 
 function withoutAsync(name: string, readAsync: boolean): string {

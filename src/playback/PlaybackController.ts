@@ -1,4 +1,5 @@
 import type { BlockModel } from "../markdown/types";
+import { addSources } from "../speech/SourceMarks";
 import type { ReadLevel, SpeechUnit } from "../speech/types";
 import type { WordTiming } from "../tts/TtsProvider";
 import type { SynthesisResult } from "../tts/SynthesisService";
@@ -298,7 +299,8 @@ export class PlaybackController {
       return;
     }
 
-    this.sink.play(unit.blockId, result.audioPath, result.mimeType, result.timings, this.rate);
+    const timings = addSources(result.timings, unit.spokenText, unit.parts, part, unit.tokens?.() ?? []);
+    this.sink.play(unit.blockId, result.audioPath, result.mimeType, timings, this.rate);
     this.setStatus("playing");
     void this.readAheadFrom(unit, part, generation);
   }

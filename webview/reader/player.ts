@@ -159,10 +159,11 @@ export class Player {
       return;
     }
     this.cancelTick();
+    this.events.word(blockId, undefined);
     this.events.error(blockId, describeMediaError(this.audio));
   }
 
-  /** Reports the word being spoken (not used for highlighting; the Reader highlights whole blocks). */
+  /** Reports the word being spoken. */
   private tick(): void {
     const blockId = this.currentBlockId;
     if (blockId === undefined || this.audio.paused) {

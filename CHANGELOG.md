@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.35
+
+- **The word being read is highlighted in code**: in Signatures and Full of C# and XML, and in inline code in the text. "Get Order By I D" highlights `GetOrderById`, and "is not null" highlights `!=`, then `null`. Words that aren't in the code, such as "Method" or "Returns a", highlight only the block, and so does everything whose place isn't sure. What is spoken stays the same, and audio that was already saved works too.
+
 ## 0.1.34
 
 - **The toolbar in the Reader collapses to a small play button** when nothing is playing and you haven't used it for 3 seconds. It opens again when you point at it, reach it with the keyboard, or start reading.

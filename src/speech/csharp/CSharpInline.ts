@@ -20,8 +20,11 @@ export function speakInlineCSharp(code: string, parser: CSharpParser, options: C
   if (!MAY_HAVE_OPERATOR.test(code)) {
     return undefined;
   }
-  const { word, expression } = splitKeyword(code.trim().replace(/;$/, ""));
-  const parsed = parser.parse("_ = " + expression + ";");
+  const { word, expression, start } = splitKeyword(code.trim().replace(/;$/, ""));
+  const trimmed = code.length - code.trimStart().length;
+  const spokenWord = options.marks?.add(word, trimmed, trimmed + word.length) ?? word;
+  options.marks?.changed([{ start: 0, end: trimmed + start, length: "_ = ".length }]);
+  const parsed = parser.parse("_ = " + expression + ";", options.marks);
   if (parsed === undefined) {
     return undefined;
   }
@@ -30,20 +33,20 @@ export function speakInlineCSharp(code: string, parser: CSharpParser, options: C
     if (node === undefined || hasTightOperator(node) || !isClearlyCSharp(node)) {
       return undefined;
     }
-    return word + speakExpression(node, options);
+    return (word.length === 0 ? "" : spokenWord + " ") + speakExpression(node, options);
   } finally {
     parsed.dispose();
   }
 }
 
-/** `if (x > 5)` and `return x > 5` aren't expressions, but what is in them is. */
-function splitKeyword(code: string): { word: string; expression: string } {
+/** `start` is where the expression starts. `if (x > 5)` and `return x > 5` aren't expressions, but what is in them is. */
+function splitKeyword(code: string): { word: string; expression: string; start: number } {
   const condition = /^(if|while)\s*\((.*)\)$/s.exec(code);
   if (condition !== null) {
-    return { word: condition[1] + " ", expression: condition[2] };
+    return { word: condition[1], expression: condition[2], start: code.length - 1 - condition[2].length };
   }
   const result = /^return\s+(.*)$/s.exec(code);
-  return result === null ? { word: "", expression: code } : { word: "return ", expression: result[1] };
+  return result === null ? { word: "", expression: code, start: 0 } : { word: "return", expression: result[1], start: code.length - result[1].length };
 }
 
 /** What `_` is set to. */

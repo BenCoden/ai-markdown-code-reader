@@ -6,6 +6,7 @@ import { findElementNames, parseXmlContent } from "./XmlParser";
 import type { XmlContent, XmlElement } from "./XmlParser";
 import { pluralName, speakXmlName } from "./XmlSummary";
 import type { XmlOptions } from "./XmlOptions";
+import type { SourceSpan } from "../types";
 
 /** This many elements with the same name in a row are announced first: "Three Items:". */
 const MIN_GROUP = 3;
@@ -16,7 +17,7 @@ const MIN_GROUP = 3;
  */
 export function speakXmlFull(xml: string, options: XmlOptions): string | undefined {
   const sentences: string[] = [];
-  const content = parseXmlContent(hideInMarkup(xml));
+  const content = parseXmlContent(hideInMarkup(xml, options.marks), options.marks);
   const names = content.some(isElement) ? [] : findElementNames(xml);
   if (names.length > 0) {
     // Too broken for the parser, so what it took for text is really markup.
@@ -51,7 +52,7 @@ function speakContent(content: XmlContent[], depth: number, hiding: Hiding, opti
   for (let index = 0; index < content.length; index++) {
     const item = content[index];
     if (item.kind !== "element") {
-      speakLoose(item.kind, item.text, hiding.text, options, sentences);
+      speakLoose(item, hiding.text, options, sentences);
       continue;
     }
     if (groupLeft === 0) {
@@ -91,7 +92,7 @@ function countSame(content: XmlContent[], start: number): number {
  * elements of its own starts with "Inside", so it is clear what the next ones belong to.
  */
 function speakElement(element: XmlElement, depth: number, isParentSecret: boolean, options: XmlOptions, sentences: string[]): void {
-  const name = speakXmlName(element.name, options);
+  const name = mark(speakXmlName(element.name, options), element.nameSpan, options);
   const isInherited = isParentSecret && !isNamingElement(element);
   const isSecret = isInherited || hidesContent(element);
   const attributes = speakAttributes(element, isSecret, options);
@@ -102,7 +103,7 @@ function speakElement(element: XmlElement, depth: number, isParentSecret: boolea
   }
   const only = element.content[0];
   if (element.content.length === 1 && only.kind === "text") {
-    sentences.push(endSentence(head + ": " + speakValue(only.text, isSecret, options)));
+    sentences.push(endSentence(head + ": " + mark(speakValue(only.text, isSecret, options), only.span, options)));
     return;
   }
   sentences.push((depth > 1 && hasInside(element) ? "Inside " : "") + head + ":");
@@ -118,25 +119,31 @@ function speakAttributes(element: XmlElement, isSecret: boolean, options: XmlOpt
   const spoken: string[] = [];
   for (const [name, value] of element.attributes) {
     if (name !== "xmlns" && !name.startsWith("xmlns:")) {
-      spoken.push(speakXmlName(name, options) + " " + (speakValue(value, hidesAttribute(element, name, isSecret), options) || "empty"));
+      const spans = element.attributeSpans?.get(name);
+      const spokenValue = speakValue(value, hidesAttribute(element, name, isSecret), options) || "empty";
+      spoken.push(mark(speakXmlName(name, options), spans?.name, options) + " " + mark(spokenValue, spans?.value, options));
     }
   }
   return spoken;
 }
 
-function speakLoose(kind: "text" | "comment" | "cdata", text: string, isSecret: boolean, options: XmlOptions, sentences: string[]): void {
+function speakLoose({ kind, text, span }: Exclude<XmlContent, { kind: "element" }>, isSecret: boolean, options: XmlOptions, sentences: string[]): void {
   if (kind === "comment" && /<\/?[A-Za-z][^<>]*>/.test(text)) {
     sentences.push("Commented-out code.");
     return;
   }
   const spoken = kind === "comment" ? speakXmlText(text, options.words) : speakValue(text, isSecret, options);
   if (spoken.length > 0) {
-    sentences.push((kind === "comment" ? "Note: " : kind === "cdata" ? "Raw text: " : "") + endSentence(spoken));
+    sentences.push((kind === "comment" ? "Note: " : kind === "cdata" ? "Raw text: " : "") + endSentence(mark(spoken, span, options)));
   }
 }
 
 function speakValue(text: string, isSecret: boolean, options: XmlOptions): string {
   return isSecret && !isPlainSetting(text) ? HIDDEN : speakXmlValue(text, options.words);
+}
+
+function mark(spoken: string, span: SourceSpan | undefined, options: XmlOptions): string {
+  return options.marks === undefined || span === undefined ? spoken : options.marks.add(spoken, span.start, span.end);
 }
 
 function joinAnd(parts: string[]): string {
