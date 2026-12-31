@@ -22,6 +22,7 @@ export type HostToReader =
   | { type: "preload"; blockId: string; audio: Uint8Array; mimeType: string }
   | { type: "player"; action: "pause" | "resume" | "stop" }
   | { type: "rate"; rate: number }
+  | { type: "options"; collapseToolbar: boolean }
   | { type: "error"; message: string };
 
 /** Reader -> Host. */

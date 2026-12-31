@@ -106,6 +106,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     // The default speed only applies to a new Reader; an open one keeps its toolbar speed.
     if (isNew) {
       controller.setRate(settings.read().speed);
+      reader.setCollapseToolbar(settings.read().collapseToolbar);
     }
     void edge.warmUp(settings.read().edgeVoice);
     return reader;
@@ -303,6 +304,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       if (event.affectsConfiguration("readAloud.cache.maxSizeMB")) {
         void cache.enforceLimit();
       }
+      ReaderPanel.active?.setCollapseToolbar(settings.read().collapseToolbar);
       void settingsView.refresh();
     })
   );

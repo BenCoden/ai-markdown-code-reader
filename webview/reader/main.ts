@@ -2,12 +2,16 @@ import "./reader.css";
 import type { BlockSummary, HostToReader, PlaybackStatus } from "../../src/ui/messages";
 import type { WordTiming } from "../../src/tts/TtsProvider";
 import { ELEVENLABS_ENABLED } from "../../src/features";
+import { keepInside, mustStayOpen } from "./pill";
+import type { ToolbarUse } from "./pill";
 import { Player } from "./player";
 
 const vscode = acquireVsCodeApi();
 const doc = document.getElementById("doc") as HTMLElement;
 const toolbarRoot = document.getElementById("toolbar-root") as HTMLElement;
 
+/** How long the toolbar is left alone before it collapses. */
+const COLLAPSE_AFTER_MS = 3000;
 const LANGUAGE_LABELS: Record<string, string> = { csharp: "C#", xml: "XML" };
 let blocks: BlockSummary[] = [];
 let status: PlaybackStatus = "idle";
@@ -66,6 +70,9 @@ function onHostMessage(event: MessageEvent<HostToReader>): void {
     case "rate":
       player.setRate(message.rate);
       toolbar.setRate(message.rate);
+      return;
+    case "options":
+      toolbar.setCollapse(message.collapseToolbar);
       return;
     case "error":
       toolbar.setMessage(message.message);
@@ -218,9 +225,13 @@ interface Toolbar {
   setStatus(status: PlaybackStatus, provider: string): void;
   setMessage(text: string): void;
   setRate(rate: number): void;
+  setCollapse(enabled: boolean): void;
 }
 
-/** Floating, draggable, debug-style toolbar (E2-2). */
+/**
+ * Floating, draggable, debug-style toolbar (E2-2). When idle it is clipped to its play button (E2-3). The layout
+ * stays the same, so nothing moves when it expands, and the keyboard and screen readers still reach every button.
+ */
 function buildToolbar(): Toolbar {
   const root = document.createElement("div");
   root.className = "toolbar";
@@ -265,8 +276,77 @@ function buildToolbar(): Toolbar {
   note.className = "note";
   root.appendChild(note);
 
-  enableDrag(root, grip);
+  const use: ToolbarUse = { enabled: true, status: "idle", message: "", hovered: false, keyboardFocus: false, dragging: false };
+  let collapseTimer: ReturnType<typeof setTimeout> | undefined;
+  let clicked = false;
+
+  enableDrag(root, grip, onDragging);
   root.addEventListener("pointerdown", unlockAudio);
+  root.addEventListener("pointerdown", onPointerDown);
+  root.addEventListener("pointerenter", onPointerEnter);
+  root.addEventListener("pointerleave", onPointerLeave);
+  root.addEventListener("focusin", onFocusIn);
+  root.addEventListener("focusout", onFocusOut);
+  root.addEventListener("keydown", expand);
+  document.addEventListener("keydown", onAnyKey, true);
+  new ResizeObserver(placePill).observe(root);
+  updateUse({});
+
+  function updateUse(change: Partial<ToolbarUse>): void {
+    Object.assign(use, change);
+    if (mustStayOpen(use)) {
+      expand();
+    } else {
+      waitToCollapse();
+    }
+  }
+  function expand(): void {
+    root.classList.remove("collapsed");
+    waitToCollapse();
+  }
+  function waitToCollapse(): void {
+    clearTimeout(collapseTimer);
+    collapseTimer = mustStayOpen(use) ? undefined : setTimeout(collapse, COLLAPSE_AFTER_MS);
+  }
+  function collapse(): void {
+    if (isListOpen(speed)) {
+      waitToCollapse();
+      return;
+    }
+    root.classList.add("collapsed");
+  }
+  /** Tells the style sheet where the play button is. */
+  function placePill(): void {
+    const outer = root.getBoundingClientRect();
+    const inner = play.getBoundingClientRect();
+    root.style.setProperty("--play-top", inner.top - outer.top + "px");
+    root.style.setProperty("--play-right", outer.right - inner.right + "px");
+    root.style.setProperty("--play-bottom", outer.bottom - inner.bottom + "px");
+    root.style.setProperty("--play-left", inner.left - outer.left + "px");
+  }
+  function onDragging(dragging: boolean): void {
+    updateUse({ dragging });
+  }
+  function onPointerEnter(): void {
+    updateUse({ hovered: true });
+  }
+  function onPointerLeave(): void {
+    updateUse({ hovered: false });
+  }
+  /** A clicked button or list keeps the focus, but that must not keep the toolbar open. */
+  function onPointerDown(): void {
+    clicked = true;
+    updateUse({ keyboardFocus: false });
+  }
+  function onAnyKey(): void {
+    clicked = false;
+  }
+  function onFocusIn(): void {
+    updateUse({ keyboardFocus: !clicked });
+  }
+  function onFocusOut(): void {
+    updateUse({ keyboardFocus: false });
+  }
 
   function onPlayClick(): void {
     if (status === "loading") {
@@ -294,9 +374,11 @@ function buildToolbar(): Toolbar {
       play.textContent = newStatus === "playing" || newStatus === "loading" ? "⏸" : "▶";
       voice.textContent = newStatus === "loading" ? provider + " · loading…" : provider;
       root.classList.toggle("idle", newStatus === "idle");
+      updateUse({ status: newStatus });
     },
     setMessage(text: string): void {
       note.textContent = text;
+      updateUse({ message: text });
     },
     setRate(rate: number): void {
       let best = speed.options[0];
@@ -306,8 +388,16 @@ function buildToolbar(): Toolbar {
         }
       }
       speed.value = best.value;
+    },
+    setCollapse(enabled: boolean): void {
+      updateUse({ enabled });
     }
   };
+}
+
+/** Older versions of VS Code can't tell whether a list is open; there, one with the focus counts as open. */
+function isListOpen(list: HTMLSelectElement): boolean {
+  return list.matches(CSS.supports("selector(:open)") ? ":open" : ":focus");
 }
 
 function makeButton(label: string, title: string, handler: () => void): HTMLButtonElement {
@@ -319,13 +409,27 @@ function makeButton(label: string, title: string, handler: () => void): HTMLButt
   return button;
 }
 
-function enableDrag(root: HTMLElement, handle: HTMLElement): void {
+function enableDrag(root: HTMLElement, handle: HTMLElement, onDragging: (dragging: boolean) => void): void {
   let startX = 0;
   let startY = 0;
   let originLeft = 0;
   let originTop = 0;
+  /** Where the user dragged it to; undefined while it is at the top center. */
+  let dragged: { left: number; top: number } | undefined;
 
   handle.addEventListener("pointerdown", onDown);
+  window.addEventListener("resize", place);
+  new ResizeObserver(place).observe(root);
+
+  function place(): void {
+    if (dragged === undefined) {
+      return;
+    }
+    const panel = document.documentElement;
+    root.style.left = keepInside(dragged.left, root.offsetWidth, panel.clientWidth) + "px";
+    root.style.top = keepInside(dragged.top, root.offsetHeight, panel.clientHeight) + "px";
+    root.style.transform = "none";
+  }
 
   function onDown(event: PointerEvent): void {
     const rect = root.getBoundingClientRect();
@@ -335,19 +439,19 @@ function enableDrag(root: HTMLElement, handle: HTMLElement): void {
     originTop = rect.top;
     handle.setPointerCapture(event.pointerId);
     handle.addEventListener("pointermove", onMove);
-    handle.addEventListener("pointerup", onUp);
+    handle.addEventListener("lostpointercapture", onUp);
+    onDragging(true);
   }
 
   function onMove(event: PointerEvent): void {
-    root.style.left = originLeft + event.clientX - startX + "px";
-    root.style.top = Math.max(0, originTop + event.clientY - startY) + "px";
-    root.style.transform = "none";
+    dragged = { left: originLeft + event.clientX - startX, top: originTop + event.clientY - startY };
+    place();
   }
 
-  function onUp(event: PointerEvent): void {
-    handle.releasePointerCapture(event.pointerId);
+  function onUp(): void {
     handle.removeEventListener("pointermove", onMove);
-    handle.removeEventListener("pointerup", onUp);
+    handle.removeEventListener("lostpointercapture", onUp);
+    onDragging(false);
   }
 }
 

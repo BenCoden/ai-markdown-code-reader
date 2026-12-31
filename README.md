@@ -15,7 +15,7 @@ Windows only. Pre-release.
 ## Features
 
 - **Click-to-read.** Open a Markdown file, its preview, a Claude Code plan or a Claude Code chat, click the speaker icon in the title bar (or press `Ctrl+Shift+Alt+R`), then click any block in the Reader. Reading continues on its own.
-- **Floating toolbar.** Play/pause, stop, previous/next block and speed (0.5× to 2.5×). Drag it anywhere.
+- **Floating toolbar.** Play/pause, stop, previous/next block and speed (0.5× to 2.5×). Drag it anywhere. It collapses to a small play button when nothing is playing; turn that off with `readAloud.collapseToolbar`.
 - **Free neural voices.** 309 Microsoft Edge voices, picked from a dropdown in the Read Aloud sidebar. The default is Andrew (en-US).
 - **Reads Markdown naturally.** Link text only, bare URLs read as "link", image descriptions, `GetOrderById` read as "Get Order By I D", `x != null` read as "x is not null".
 - **Tables row by row.** "Table, 2 rows, 2 columns. Columns: Setting, Default." Then each row: "Setting: speed. Default: 1." Click a row to start there.

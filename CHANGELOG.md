@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.34
+
+- **The toolbar in the Reader collapses to a small play button** when nothing is playing and you haven't used it for 3 seconds. It opens again when you point at it, reach it with the keyboard, or start reading.
+- New setting `readAloud.collapseToolbar`, also in the sidebar under **Reading**. Turn it off to always show the whole toolbar.
+- The toolbar can't be dragged out of the Reader anymore, and stays in view when the Reader gets smaller.
+
 ## 0.1.33
 
 - **Tables are read row by row**, with the column name before each cell: "Setting: speed. Default: 1." The size and the column names come first. Click a row to start there, or Alt+click to hear only that row. Previous and next go by row. Empty cells are skipped.
