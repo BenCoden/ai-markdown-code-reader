@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.33
+
+- **Tables are read row by row**, with the column name before each cell: "Setting: speed. Default: 1." The size and the column names come first. Click a row to start there, or Alt+click to hear only that row. Previous and next go by row. Empty cells are skipped.
+- New setting `readAloud.tables`, also in the sidebar under **Reading**: `labels` (the default), `values` for the cells without column names, and `announce` for only the size, as before.
+- The header is no longer counted as a row: a table with two rows under its header is "2 rows". It was "3 rows".
+- A table in a block quote is read too. The parts of that quote are then read one by one.
+- Passwords and keys in tables are hidden, under a column such as "Password" and next to a name such as "Password" in the same row.
+
 ## 0.1.32
 
 - Operators in inline code are read when it is clearly C#: `x != null` as "x is not null", `count >= 5` as "count is at least 5". They were left out, so the meaning was lost. In other text, such as `src/app` or `npm run build --watch`, symbols are still left out.

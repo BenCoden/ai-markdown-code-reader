@@ -71,6 +71,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       pronunciation: current.pronunciation,
       codeDefaultLevel: current.codeDefaultLevel,
       codeOtherLanguages: current.codeOtherLanguages,
+      tables: current.tables,
       csharpParser,
       csharp: current.csharp,
       xml: current.xml

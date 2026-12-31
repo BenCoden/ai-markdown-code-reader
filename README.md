@@ -17,7 +17,8 @@ Windows only. Pre-release.
 - **Click-to-read.** Open a Markdown file, its preview, a Claude Code plan or a Claude Code chat, click the speaker icon in the title bar (or press `Ctrl+Shift+Alt+R`), then click any block in the Reader. Reading continues on its own.
 - **Floating toolbar.** Play/pause, stop, previous/next block and speed (0.5× to 2.5×). Drag it anywhere.
 - **Free neural voices.** 309 Microsoft Edge voices, picked from a dropdown in the Read Aloud sidebar. The default is Andrew (en-US).
-- **Reads Markdown naturally.** Link text only, bare URLs read as "link", image descriptions, `GetOrderById` read as "Get Order By I D", `x != null` read as "x is not null", and tables announced ("Table, 3 rows, 2 columns").
+- **Reads Markdown naturally.** Link text only, bare URLs read as "link", image descriptions, `GetOrderById` read as "Get Order By I D", `x != null` read as "x is not null".
+- **Tables row by row.** "Table, 2 rows, 2 columns. Columns: Setting, Default." Then each row: "Setting: speed. Default: 1." Click a row to start there.
 - **C# blocks are summed up.** "C# code block. Class Order Service. Three methods: Load, Save, Validate. One property." A single method is read as its signature, and loose statements are counted. Parts of a file work too.
 - **C# signatures.** Click **Signatures** on a C# block to hear every type and member with its parameters, types and documentation comments, without what is inside methods.
 - **C# in plain English.** Click **Full** to hear every statement: "If order is null: Return false. Set total to zero. For each item in items: Add item Price to total."
@@ -38,7 +39,7 @@ Each C# block has buttons to hear a summary, the signatures, or everything:
 | Action | Key |
 |--|--|
 | Open the Reader | `Ctrl+Shift+Alt+R` in a Markdown file or its preview |
-| Read one block only | `Alt+click` the block |
+| Read one block or table row only | `Alt+click` it |
 | Copy a block as Markdown | Hover it, then click the copy icon at its top right |
 | Play / pause | `Space` in the Reader, or `Ctrl+Alt+R` anywhere |
 | Previous / next block | `←` / `→` in the Reader |
@@ -61,6 +62,16 @@ Open the Read Aloud icon in the Activity Bar for voice, speed, reading, pronunci
 
 <img src="docs/images/sidebar.png" alt="The Read Aloud sidebar with the default voice, the default speed, and a list of words with how they should sound" width="480">
 
+### How tables are read
+
+`readAloud.tables`, or **Tables** under **Reading** in the sidebar:
+
+| Value | What is read |
+|--|--|
+| `labels` | The size, the column names, and every row with the column name before each cell: "Setting: speed. Default: 1." The default. |
+| `values` | The same, without the column names in the rows: "speed. 1." |
+| `announce` | Only the size: "Table, 4 rows, 3 columns." |
+
 ### How code is read
 
 These are under **Reading** in the sidebar and `readAloud.*` in VS Code settings.
@@ -74,7 +85,7 @@ These are under **Reading** in the sidebar and `readAloud.*` in VS Code settings
 | `xml.namespacePrefixes` | `drop` reads `x:Name` as "Name", `read` as "x Name". |
 | `xml.groupSiblings` | Announces rows of the same element: "Three Items:". |
 
-Passwords, keys and tokens are read as "hidden". They are recognized by the name next to them, so a value without one, as in `Login("OwnerA", "x")`, is still read.
+Passwords, keys and tokens are read as "hidden". They are recognized by the name next to them, or above them in a table, so a value without one, as in `Login("OwnerA", "x")`, is still read.
 
 ### Pronunciation
 

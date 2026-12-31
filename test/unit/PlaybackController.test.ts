@@ -82,6 +82,17 @@ async function settle(): Promise<void> {
 }
 
 describe("PlaybackController", function () {
+  it("reads the table when a row that isn't read is clicked", async function () {
+    const sink = new FakeSink();
+    const controller = new PlaybackController(new FakeSynthesizer(), sink);
+    const table: BlockModel = { ...block("t"), kind: "table" };
+    const row: BlockModel = { ...block("r", true), kind: "tableRow" };
+    controller.setBlocks([block("a"), table, row, { ...row, id: "r2" }, block("b")]);
+    await controller.playFrom("r2");
+    await controller.onEnded("t");
+    assert.deepEqual(sink.plays(), ["play t @1", "play b @1"]);
+  });
+
   let synth: FakeSynthesizer;
   let sink: FakeSink;
   let controller: PlaybackController;

@@ -1,7 +1,7 @@
 import { unified } from "unified";
 import remarkParse from "remark-parse";
 import remarkGfm from "remark-gfm";
-import type { Root, RootContent, PhrasingContent, Table } from "mdast";
+import type { Root, RootContent, PhrasingContent } from "mdast";
 import { lookUpWord, speakDottedName } from "./Names";
 import { applyPronunciation } from "./Pronunciation";
 import { announcesSecret, HIDDEN, hideSecrets, isPlainSetting } from "./Secrets";
@@ -9,7 +9,7 @@ import { announcesSecret, HIDDEN, hideSecrets, isPlainSetting } from "./Secrets"
 export type CodeSpeaker = (code: string, pronunciation: Record<string, string>) => string;
 
 /**
- * Converts a prose Markdown block (heading, paragraph, list item, blockquote, table) to spoken text
+ * Converts a prose Markdown block (heading, paragraph, list item, blockquote) to spoken text
  * (requirements E4-1, E4-2, E4-3). Links read their text only; bare URLs become "link"; images read alt text.
  * `speakCode` reads inline code; `speakInlineCode` when left out.
  */
@@ -20,13 +20,6 @@ export function speakProse(sourceText: string, pronunciation: Record<string, str
     speakNode(node, pronunciation, parts, speakCode);
   }
   return tidy(parts.join(" "));
-}
-
-/** Tables are announced, not read (row-by-row reading is E4-4, P2). */
-export function announceTable(table: Table): string {
-  const rows = table.children.length;
-  const columns = rows > 0 ? table.children[0].children.length : 0;
-  return "Table, " + plural(rows, "row") + ", " + plural(columns, "column") + ".";
 }
 
 export function plural(count: number, word: string): string {
@@ -48,9 +41,6 @@ function speakNode(node: RootContent, pronunciation: Record<string, string>, par
       }
       return;
     }
-    case "table":
-      parts.push(announceTable(node));
-      return;
     case "thematicBreak":
     case "html":
     case "code":
@@ -62,7 +52,7 @@ function speakNode(node: RootContent, pronunciation: Record<string, string>, par
 }
 
 /** `before` is the text in front of the nodes, as it is written: "The password is " hides the code after it. */
-function speakInline(nodes: PhrasingContent[], pronunciation: Record<string, string>, speakCode: CodeSpeaker, before = ""): string {
+export function speakInline(nodes: PhrasingContent[], pronunciation: Record<string, string>, speakCode: CodeSpeaker, before = ""): string {
   const parts: string[] = [];
   let written = before;
   for (const node of nodes) {
@@ -72,7 +62,7 @@ function speakInline(nodes: PhrasingContent[], pronunciation: Record<string, str
   return parts.join("");
 }
 
-function writtenText(node: PhrasingContent): string {
+export function writtenText(node: PhrasingContent): string {
   if ("value" in node) {
     return node.type === "html" ? "" : node.value;
   }
@@ -113,6 +103,7 @@ function speakPhrasing(node: PhrasingContent, pronunciation: Record<string, stri
     case "break":
       return " ";
     case "html":
+      return /^<br\b/i.test(node.value) ? " " : "";
     case "footnoteReference":
       return "";
     default:
@@ -166,7 +157,7 @@ function looksLikeUrl(text: string): boolean {
   return /^(https?:\/\/|www\.)\S+$/i.test(text);
 }
 
-function endSentence(text: string): string {
+export function endSentence(text: string): string {
   const trimmed = text.trim();
   if (trimmed.length === 0) {
     return "";
@@ -174,6 +165,6 @@ function endSentence(text: string): string {
   return /[.!?:;]$/.test(trimmed) ? trimmed : trimmed + ".";
 }
 
-function tidy(text: string): string {
+export function tidy(text: string): string {
   return text.replace(/\s+/g, " ").replace(/\s+([.,!?:;])/g, "$1").trim();
 }

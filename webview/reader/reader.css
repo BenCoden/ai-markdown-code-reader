@@ -22,6 +22,22 @@ body {
   outline: 1px solid var(--vscode-focusBorder);
 }
 
+/* Without gaps between the cells, so a highlighted row is one piece. */
+#doc table {
+  border-collapse: collapse;
+  margin: 12px 0;
+}
+
+#doc th,
+#doc td {
+  padding: 4px 10px;
+  border: 1px solid color-mix(in srgb, var(--vscode-foreground) 20%, transparent);
+}
+
+#doc th:not([align]) {
+  text-align: left;
+}
+
 #doc a {
   color: var(--vscode-textLink-foreground);
 }

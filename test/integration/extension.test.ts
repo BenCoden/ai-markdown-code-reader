@@ -145,10 +145,40 @@ describe("The extension in VS Code", function () {
     assert.match(texts[0], /The order was saved\./);
   });
 
+  it("reads a table row by row, or only its size", async function () {
+    const table = "| Setting | Default |\n|--|--|\n| speed | 1 |\n| Password | Zq7hunterX |";
+    const configuration = vscode.workspace.getConfiguration("readAloud");
+    await vscode.env.clipboard.writeText(table);
+    texts.length = 0;
+    await vscode.commands.executeCommand("readAloud.readClipboard");
+    // The rows are fetched while the size is read.
+    await waitFor("the rows", function find() {
+      return texts.length >= 3 ? true : undefined;
+    });
+    assert.match(texts[0], /Table, 2 rows, 2 columns\. Columns: Setting, Default\./);
+    assert.match(texts[1], /Setting: speed\. Default: 1\./);
+    assert.match(texts[2], /Setting: Password\. Default: hidden\./);
+
+    await vscode.commands.executeCommand("readAloud.stop");
+    await configuration.update("tables", "announce", vscode.ConfigurationTarget.Global);
+    try {
+      texts.length = 0;
+      await vscode.env.clipboard.writeText(table + "\n\nThe table was read.");
+      await vscode.commands.executeCommand("readAloud.readClipboard");
+      await waitFor("the text after the table", function find() {
+        return texts.length >= 2 ? true : undefined;
+      });
+      assert.match(texts[0], />\s*Table, 2 rows, 2 columns\.\s*</);
+      assert.match(texts[1], /The table was read\./);
+    } finally {
+      await configuration.update("tables", undefined, vscode.ConfigurationTarget.Global);
+    }
+  });
+
   it("closes the Reader", async function () {
-    const tab = readerTab("Selection") ?? readerTab("order.md");
+    const tab = readerTab("Clipboard") ?? readerTab("Selection") ?? readerTab("order.md");
     assert.ok(tab !== undefined);
     await vscode.window.tabGroups.close(tab);
-    assert.equal(readerTab("Selection") ?? readerTab("order.md"), undefined);
+    assert.equal(readerTab("Clipboard") ?? readerTab("Selection") ?? readerTab("order.md"), undefined);
   });
 });

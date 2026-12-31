@@ -2,7 +2,7 @@
   "name": "text-to-speech-for-markdown",
   "displayName": "AI Markdown & Code Reader",
   "description": "Text to speech for Markdown, AI chat replies, and C# and XML code. Click a paragraph and neural voices read it aloud, with code in plain English.",
-  "version": "0.1.32",
+  "version": "0.1.33",
   "publisher": "bencoden",
   "license": "MIT",
   "repository": {
@@ -193,6 +193,21 @@
           "type": "boolean",
           "default": true,
           "description": "Claude Code chat: also read the short progress updates Claude writes between tool calls (shown with \"· summary\" in the chat)."
+        },
+        "readAloud.tables": {
+          "type": "string",
+          "enum": [
+            "labels",
+            "values",
+            "announce"
+          ],
+          "default": "labels",
+          "enumDescriptions": [
+            "Every row, with the column name before each cell: 'Setting: speed. Default: 1.'",
+            "Every row, only the cells: 'speed. 1.'",
+            "Only the size: 'Table, 4 rows, 3 columns.'"
+          ],
+          "description": "How tables are read."
         },
         "readAloud.code.defaultLevel": {
           "type": "string",

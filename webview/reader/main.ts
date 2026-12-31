@@ -422,7 +422,13 @@ function placeCopyButton(): void {
   const header = copyTarget.querySelector(".code-header");
   const offset = header instanceof HTMLElement ? header.offsetHeight + 4 : 4;
   copyButton.style.top = String(Math.round(window.scrollY + box.top + offset)) + "px";
-  copyButton.style.left = String(Math.round(window.scrollX + box.right - copyButton.offsetWidth - 4)) + "px";
+  const inside = box.right - copyButton.offsetWidth - 4;
+  // Table rows: next to the row when there is room, so the last cell stays readable.
+  const left =
+    copyTarget.tagName === "TR"
+      ? Math.max(inside, Math.min(box.right, document.documentElement.clientWidth - copyButton.offsetWidth))
+      : inside;
+  copyButton.style.left = String(Math.round(window.scrollX + left)) + "px";
 }
 
 function onCopyClick(event: MouseEvent): void {
