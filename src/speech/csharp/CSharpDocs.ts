@@ -83,7 +83,7 @@ function readSections(xml: string, options: CSharpOptions): Section[] {
       add(HIDDEN);
       return;
     }
-    add(open[open.length - 1] === "c" ? speakInlineCode(text, options.words) : applyPronunciation(replaceSymbols(hideSecrets(text, true)), options.words));
+    add(open[open.length - 1] === "c" ? speakInlineCode(text, options.words, options.readAsyncSuffix) : applyPronunciation(replaceSymbols(hideSecrets(text, true)), options.words));
   });
 
   try {

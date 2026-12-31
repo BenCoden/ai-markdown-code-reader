@@ -2,7 +2,7 @@
   "name": "text-to-speech-for-markdown",
   "displayName": "AI Markdown & Code Reader",
   "description": "Text to speech for Markdown, AI chat replies, and C# and XML code. Click a paragraph and neural voices read it aloud, with code in plain English.",
-  "version": "0.1.31",
+  "version": "0.1.32",
   "publisher": "bencoden",
   "license": "MIT",
   "repository": {
@@ -252,7 +252,7 @@
         "readAloud.csharp.readAsyncSuffix": {
           "type": "boolean",
           "default": true,
-          "description": "Read 'Async' at the end of C# names. Off reads GetByIdAsync as 'Get By Id'."
+          "description": "Read 'Async' at the end of C# names, also in inline code. Off reads GetByIdAsync as 'Get By Id'."
         },
         "readAloud.xml.namespacePrefixes": {
           "type": "string",

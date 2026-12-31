@@ -1,11 +1,14 @@
 import type { BlockModel } from "../markdown/types";
 import type { ReadLevel, SpeechUnit } from "./types";
-import { plural, speakProse } from "./ProseSpeaker";
+import { lookUpWord } from "./Names";
+import { plural, speakInlineCode, speakProse } from "./ProseSpeaker";
+import { hideSecrets } from "./Secrets";
 import { splitSpeech } from "./SpeechParts";
 import { DEFAULT_CSHARP_SETTINGS } from "./csharp/CSharpOptions";
 import type { CSharpOptions, CSharpSettings } from "./csharp/CSharpOptions";
 import type { CSharpParser } from "./csharp/CSharpParser";
 import { speakCSharpFull } from "./csharp/CSharpFull";
+import { speakInlineCSharp } from "./csharp/CSharpInline";
 import { speakCSharpSignatures } from "./csharp/CSharpSignatures";
 import { speakCSharpSummary } from "./csharp/CSharpSummary";
 import { speakXmlFull } from "./xml/XmlFull";
@@ -41,7 +44,9 @@ export function planBlock(block: BlockModel, options: PlannerOptions, level?: Re
     spokenText = code.text;
     unitLevel = code.level;
   } else {
-    spokenText = speakProse(block.sourceText, options.pronunciation);
+    spokenText = speakProse(block.sourceText, options.pronunciation, function speakCode(code): string {
+      return speakInline(code, options);
+    });
   }
 
   if (spokenText.length === 0) {
@@ -54,6 +59,18 @@ export function planBlock(block: BlockModel, options: PlannerOptions, level?: Re
     parts: splitSpeech(spokenText),
     segments: [{ text: spokenText, source: { start: 0, end: block.sourceText.length }, pauseAfterMs: 400 }]
   };
+}
+
+/** A word of your own list wins, also when it has operators in it. */
+function speakInline(code: string, options: PlannerOptions): string {
+  const csharp = csharpOptions(options);
+  if (options.csharpParser !== undefined && lookUpWord(code.trim(), options.pronunciation) === undefined) {
+    const spoken = speakInlineCSharp(hideSecrets(code), options.csharpParser, csharp);
+    if (spoken !== undefined) {
+      return spoken;
+    }
+  }
+  return speakInlineCode(code, options.pronunciation, csharp.readAsyncSuffix);
 }
 
 /** The level buttons a code block shows (E5-1, E6-1). Other languages have none. */
