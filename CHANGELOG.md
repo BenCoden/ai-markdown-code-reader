@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.31
+
+- The extension is now called **AI Markdown & Code Reader**, a clearer name that also covers code. It was called Markdown Read Aloud. Your settings, keys and commands stay the same.
+
 ## 0.1.30
 
 - The README has pictures and answers to common questions. Nothing changed in the extension itself.

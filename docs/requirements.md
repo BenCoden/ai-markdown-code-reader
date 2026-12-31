@@ -1,9 +1,9 @@
-# Markdown Read Aloud for VS Code — Product Requirements
+# AI Markdown & Code Reader for VS Code — Product Requirements
 
 | Field | Value |
 |--|--|
 | Document type | Product requirements and implementation plan |
-| Product | Markdown Read Aloud (working name), VS Code extension |
+| Product | AI Markdown & Code Reader, VS Code extension |
 | Product owner | Ben |
 | Audience | Scrum Master (sections 1–8), engineering team (sections 9–17) |
 | Platform | VS Code on Windows only |

@@ -1,6 +1,8 @@
-# Markdown Read Aloud
+# AI Markdown & Code Reader
 
-Markdown Read Aloud is a VS Code extension that reads Markdown aloud with text to speech. Click any paragraph, heading or list item, and it reads from there to the end, using free Microsoft Edge neural voices. It also reads C# and XML code blocks in plain English. Built for getting through long AI-generated replies quickly.
+AI Markdown & Code Reader is a VS Code extension that reads Markdown, AI chat replies, and C# and XML code aloud with text to speech. Click any paragraph, heading or list item, and it reads from there to the end, using free Microsoft Edge neural voices. C# and XML code blocks are read in plain English. Built for getting through long AI-generated replies quickly.
+
+Previously called Markdown Read Aloud.
 
 ![A Markdown file next to the Reader in VS Code. The first paragraph is being read, and the floating toolbar shows play controls, the speed and the voice](docs/images/reader-dark.png)
 
@@ -144,6 +146,9 @@ Only for text you have already played, because that audio is saved. New text nee
 **Can it read AI answers aloud?**
 Yes. It opens Claude Code chats and plans, and reads new replies as they arrive. You can also copy a reply from any AI chat and use **Read Aloud: Read Clipboard**.
 
+**Does it write or summarize with AI?**
+No. It reads text that is already there, including replies an AI wrote. The summaries of C# and XML blocks are put together by fixed rules on your computer.
+
 **Does it work on a Mac or Linux?**
 Not yet. It is made and tested for Windows only.
 
@@ -158,9 +163,9 @@ The text you play is sent to Microsoft's Edge text-to-speech service to generate
 
 ## Roadmap and Contributing
 
-- [Roadmap](https://github.com/BenCoden/markdown-read-aloud/blob/main/ROADMAP.md)
-- [Contributing guide](https://github.com/BenCoden/markdown-read-aloud/blob/main/CONTRIBUTING.md)
-- [Report a bug or request a feature](https://github.com/BenCoden/markdown-read-aloud/issues/new/choose)
+- [Roadmap](https://github.com/BenCoden/ai-markdown-code-reader/blob/main/ROADMAP.md)
+- [Contributing guide](https://github.com/BenCoden/ai-markdown-code-reader/blob/main/CONTRIBUTING.md)
+- [Report a bug or request a feature](https://github.com/BenCoden/ai-markdown-code-reader/issues/new/choose)
 
 ## Troubleshooting
 
@@ -168,4 +173,4 @@ Errors and playback events are logged under View → Output → "Read Aloud".
 
 ## Support
 
-Markdown Read Aloud is free and open source. If it saves you time, you can [buy me a coffee](https://buymeacoffee.com/bencoden) or [sponsor me on GitHub](https://github.com/sponsors/BenCoden).
+AI Markdown & Code Reader is free and open source. If it saves you time, you can [buy me a coffee](https://buymeacoffee.com/bencoden) or [sponsor me on GitHub](https://github.com/sponsors/BenCoden).

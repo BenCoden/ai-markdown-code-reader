@@ -4,8 +4,8 @@ Status: not published. Publishing waits until the local test passes (audio plays
 
 ## 1. Local Test (before anything else)
 
-1. Download the `markdown-read-aloud-vsix` artifact from the latest CI run and unzip it.
-2. `code --install-extension markdown-read-aloud.vsix`
+1. Download the `ai-markdown-code-reader-vsix` artifact from the latest CI run and unzip it.
+2. `code --install-extension ai-markdown-code-reader.vsix`
 3. Open a `.md` file, click the Read Aloud icon, click a paragraph.
 4. Pass = you hear audio, and it continues to the next block.
 
@@ -24,7 +24,7 @@ On the `bencoden` publisher, open Trusted Publishing, expand Create, and enter:
 |--|--|
 | Policy name | `Release workflow` |
 | Repository owner | `BenCoden` |
-| Repository | `markdown-read-aloud` |
+| Repository | `ai-markdown-code-reader` |
 | Workflow | `publish.yml` |
 | Environment | leave empty |
 

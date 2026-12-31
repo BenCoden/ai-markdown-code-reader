@@ -2,7 +2,7 @@ name: Publish
 
 # Manual only. Publishes to the Visual Studio Marketplace with Trusted Publishing (OIDC), so no
 # token is stored in the repo. Requires a Trusted Publishing policy on the "bencoden" publisher
-# for repository BenCoden/markdown-read-aloud and workflow publish.yml (see docs/publishing.md).
+# for repository BenCoden/ai-markdown-code-reader and workflow publish.yml (see docs/publishing.md).
 
 on:
   workflow_dispatch:

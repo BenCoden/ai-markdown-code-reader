@@ -4,7 +4,7 @@ Thanks for helping. Issues and pull requests are welcome.
 
 ## Before You Start
 
-- Check the [roadmap](ROADMAP.md) and [open issues](https://github.com/BenCoden/markdown-read-aloud/issues). Issues labeled `good first issue` are a good place to start.
+- Check the [roadmap](ROADMAP.md) and [open issues](https://github.com/BenCoden/ai-markdown-code-reader/issues). Issues labeled `good first issue` are a good place to start.
 - For anything larger than a small fix, open an issue first so the design can be agreed before code is written.
 - The extension is Windows-only for now. PRs that add macOS or Linux support are out of scope for v1.
 
