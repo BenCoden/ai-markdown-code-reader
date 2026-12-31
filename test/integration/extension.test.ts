@@ -107,6 +107,20 @@ describe("The extension in VS Code", function () {
     return vscode.window.showTextDocument(vscode.Uri.joinPath(folder.uri, "order.md"), { viewColumn: vscode.ViewColumn.One });
   }
 
+  /**
+   * Waits until the voice is asked for a text. Without a click in the Reader, VS Code refuses to play sound, and then
+   * reading stops. So a test has to ask for each block with Next, and can't count on the ones read ahead.
+   */
+  async function waitForText(pattern: RegExp): Promise<void> {
+    await waitFor(String(pattern), function find() {
+      return texts.some(matches) ? true : undefined;
+    });
+
+    function matches(text: string): boolean {
+      return pattern.test(text);
+    }
+  }
+
   it("registers every command in its package.json", async function () {
     const manifest = extension.packageJSON as { contributes: { commands: Array<{ command: string }> } };
     const registered = await vscode.commands.getCommands(true);
@@ -151,13 +165,11 @@ describe("The extension in VS Code", function () {
     await vscode.env.clipboard.writeText(table);
     texts.length = 0;
     await vscode.commands.executeCommand("readAloud.readClipboard");
-    // The rows are fetched while the size is read.
-    await waitFor("the rows", function find() {
-      return texts.length >= 3 ? true : undefined;
-    });
-    assert.match(texts[0], /Table, 2 rows, 2 columns\. Columns: Setting, Default\./);
-    assert.match(texts[1], /Setting: speed\. Default: 1\./);
-    assert.match(texts[2], /Setting: Password\. Default: hidden\./);
+    await waitForText(/Table, 2 rows, 2 columns\. Columns: Setting, Default\./);
+    await vscode.commands.executeCommand("readAloud.next");
+    await waitForText(/Setting: speed\. Default: 1\./);
+    await vscode.commands.executeCommand("readAloud.next");
+    await waitForText(/Setting: Password\. Default: hidden\./);
 
     await vscode.commands.executeCommand("readAloud.stop");
     await configuration.update("tables", "announce", vscode.ConfigurationTarget.Global);
@@ -165,11 +177,10 @@ describe("The extension in VS Code", function () {
       texts.length = 0;
       await vscode.env.clipboard.writeText(table + "\n\nThe table was read.");
       await vscode.commands.executeCommand("readAloud.readClipboard");
-      await waitFor("the text after the table", function find() {
-        return texts.length >= 2 ? true : undefined;
-      });
-      assert.match(texts[0], />\s*Table, 2 rows, 2 columns\.\s*</);
-      assert.match(texts[1], /The table was read\./);
+      await waitForText(/>\s*Table, 2 rows, 2 columns\.\s*</);
+      await vscode.commands.executeCommand("readAloud.next");
+      await waitForText(/The table was read\./);
+      assert.doesNotMatch(texts.join(), /Setting/);
     } finally {
       await configuration.update("tables", undefined, vscode.ConfigurationTarget.Global);
     }
