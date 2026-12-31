@@ -142,10 +142,14 @@ export class ReaderPanel implements PlaybackSink {
     this.post({ type: "error", message });
   }
 
+  setCollapseToolbar(collapseToolbar: boolean): void {
+    this.post({ type: "options", collapseToolbar });
+  }
+
   post(message: HostToReader): void {
     if (!this.ready) {
-      // Only the latest render and speed matter before the page is ready; playback messages are dropped.
-      if (message.type === "render" || message.type === "rate") {
+      // Only the latest render, speed and options matter before the page is ready; playback messages are dropped.
+      if (message.type === "render" || message.type === "rate" || message.type === "options") {
         this.pending.set(message.type, message);
       }
       return;

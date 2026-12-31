@@ -85,12 +85,39 @@ body {
   flex-wrap: wrap;
   align-items: center;
   gap: 4px;
+  /* The same width wherever it is dragged. */
+  width: max-content;
   max-width: min(560px, calc(100vw - 32px));
   padding: 4px 8px;
   background: var(--vscode-debugToolBar-background, var(--vscode-editorWidget-background));
   border: 1px solid var(--vscode-debugToolBar-border, var(--vscode-widget-border, transparent));
   box-shadow: 0 2px 8px var(--vscode-widget-shadow);
   border-radius: 6px;
+  /* Outside the edges, so the shadow stays visible. */
+  clip-path: inset(-12px round 18px);
+}
+
+.toolbar.collapsed {
+  clip-path: inset(
+    calc(var(--play-top) - 4px) calc(var(--play-right) - 4px) calc(var(--play-bottom) - 4px) calc(var(--play-left) - 4px)
+    round 18px
+  );
+}
+
+/* The edge of the pill. Its position counts from inside the 1px border of the toolbar. */
+.toolbar.collapsed::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--play-top) - 5px) calc(var(--play-right) - 5px) calc(var(--play-bottom) - 5px) calc(var(--play-left) - 5px);
+  border: 1px solid var(--vscode-debugToolBar-border, var(--vscode-widget-border, transparent));
+  border-radius: 18px;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.vscode-reduce-motion) .toolbar {
+    transition: clip-path 0.15s ease-out;
+  }
 }
 
 .toolbar .grip {
@@ -145,7 +172,9 @@ button.level[aria-pressed="true"] {
 }
 
 .toolbar .note {
-  flex-basis: 100%;
+  /* Wraps in the toolbar instead of making it wider. */
+  width: 0;
+  min-width: 100%;
   font-size: 12px;
   line-height: 1.4;
   color: var(--vscode-errorForeground);

@@ -20,6 +20,7 @@ export interface ReadAloudSettings {
   budget: BudgetLimits;
   speed: number;
   autoOpenReader: boolean;
+  collapseToolbar: boolean;
   claudeReadProgressUpdates: boolean;
   codeDefaultLevel: "skip" | "summary" | "signatures" | "full";
   codeOtherLanguages: "announce" | "silent";
@@ -69,6 +70,7 @@ export class SettingsStore {
       },
       speed: c.get("speed", 1),
       autoOpenReader: c.get("autoOpenReader", false),
+      collapseToolbar: c.get("collapseToolbar", true),
       claudeReadProgressUpdates: c.get("claude.readProgressUpdates", true),
       codeDefaultLevel: c.get("code.defaultLevel", "summary"),
       codeOtherLanguages: c.get("code.otherLanguages", "announce"),

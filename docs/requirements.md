@@ -83,7 +83,7 @@ Acceptance criteria:
 |--|--|--|--|
 | E2-1 | As a user, I see a Read Aloud icon in the editor toolbar only when a Markdown file is active. | P0 | S |
 | E2-2 | As a user, I get a floating, draggable, debug-style toolbar at the top of the Reader: play/pause, stop, previous, next, speed, and a voice toggle (Edge/ElevenLabs). | P0 | M |
-| E2-3 | As a user, the toolbar collapses to a small pill when idle. | P2 | S |
+| E2-3 | As a user, the toolbar collapses to a small pill with a play button when idle: nothing is playing, paused or loading, and the mouse and keyboard focus have been off it for 3 seconds. It expands on hover, on keyboard focus and when playback starts, and stays open while it shows a message, while the speed list is open and while it is dragged. `readAloud.collapseToolbar` turns this off. | P2 | S |
 | E2-4 | As a user, I see a status bar item with the current voice, play state and ElevenLabs characters remaining. | P1 | S |
 | E2-5 | As a user, I can turn on "auto-open Reader for Markdown files" (off by default). | P1 | S |
 | E2-6 | As a user, I have keyboard shortcuts: Space for play/pause and Left/Right for previous/next block (in the Reader), plus a global "Read Aloud: Toggle" command. | P1 | S |
@@ -727,6 +727,7 @@ ElevenLabs (opt-in):
 | `readAloud.speed` | 0.5–2.5 | 1.0 |
 | `readAloud.highlight` | `"word" \| "sentence" \| "none"` | `"word"` |
 | `readAloud.autoOpenReader` | boolean | false |
+| `readAloud.collapseToolbar` | boolean | true |
 | `readAloud.tables` | `"labels" \| "values" \| "announce"` | `"labels"` |
 | `readAloud.code.defaultLevel` | `"skip" \| "summary" \| "signatures" \| "full"` | `"summary"` |
 | `readAloud.code.otherLanguages` | `"announce" \| "silent"` | `"announce"` |
