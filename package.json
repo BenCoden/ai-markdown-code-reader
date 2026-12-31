@@ -313,7 +313,7 @@
     "test:golden": "node scripts/updateGolden.mjs",
     "lint": "eslint .",
     "test:integration": "node esbuild.mjs --tests && vscode-test",
-    "package": "vsce package",
+    "package": "vsce package --no-dependencies",
     "vscode:prepublish": "node esbuild.mjs --production"
   },
   "devDependencies": {
@@ -324,6 +324,7 @@
     "@types/ws": "^8.18.2",
     "@vscode/test-cli": "^0.0.11",
     "@vscode/test-electron": "^2.4.1",
+    "@vscode/vsce": "^4.1.1",
     "esbuild": "^0.24.0",
     "eslint": "^10.17.0",
     "glob": "^11.0.0",

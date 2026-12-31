@@ -16,7 +16,7 @@ Press `F5` in VS Code to launch an Extension Development Host. It opens the `doc
 ## Install Locally
 
 ```powershell
-npx @vscode/vsce package --no-dependencies
+npm run package
 code --install-extension text-to-speech-for-markdown-<version>.vsix
 ```
 
