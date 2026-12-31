@@ -1,6 +1,12 @@
 # Markdown Read Aloud
 
-Listen to Markdown in VS Code. Click any paragraph, heading or list item, and it reads from there to the end, using free Microsoft Edge neural voices. Built for getting through long AI-generated replies quickly.
+Markdown Read Aloud is a VS Code extension that reads Markdown aloud with text to speech. Click any paragraph, heading or list item, and it reads from there to the end, using free Microsoft Edge neural voices. It also reads C# and XML code blocks in plain English. Built for getting through long AI-generated replies quickly.
+
+![A Markdown file next to the Reader in VS Code. The first paragraph is being read, and the floating toolbar shows play controls, the speed and the voice](docs/images/reader-dark.png)
+
+The same in a light theme:
+
+![The Markdown file and the Reader in a light theme](docs/images/reader-light.png)
 
 Windows only. Pre-release.
 
@@ -20,6 +26,10 @@ Windows only. Pre-release.
 - **Read Clipboard.** Paste a reply straight into the Reader without saving a file.
 - **Instant replay.** Every block is cached, so replaying or reopening the same text doesn't fetch it again.
 - **Keeps your place.** Play resumes where you stopped. The Reader updates when you edit the file.
+
+Each C# block has buttons to hear a summary, the signatures, or everything:
+
+<img src="docs/images/csharp-block.png" alt="A C# class in the Reader with the buttons Summary, Signatures and Full above it" width="620">
 
 ## Keys
 
@@ -46,6 +56,8 @@ Audio starts after your first click or key press in the Reader. VS Code only all
 ## Settings
 
 Open the Read Aloud icon in the Activity Bar for voice, speed, reading, pronunciation, code-block and cache settings. Everything is also under `readAloud.*` in VS Code settings.
+
+<img src="docs/images/sidebar.png" alt="The Read Aloud sidebar with the default voice, the default speed, and a list of words with how they should sound" width="480">
 
 ### How code is read
 
@@ -117,6 +129,23 @@ These fixes ship with the extension (0.1.25). Turn any of them off or replace it
 |  | `etc.` | et cetera |
 |  | `vs` | versus |
 |  | `vs.` | versus |
+
+## Questions
+
+**Is it free?**
+Yes. The extension is free and open source. It uses the free Microsoft Edge voices, so you don't need an account or an API key.
+
+**Does it send my text anywhere?**
+Yes, the text you play goes to Microsoft's Edge text-to-speech service, which makes the audio. Values recognized as passwords or keys are left out. The audio is kept on your computer, and there is no telemetry.
+
+**Does it work offline?**
+Only for text you have already played, because that audio is saved. New text needs an internet connection.
+
+**Can it read AI answers aloud?**
+Yes. It opens Claude Code chats and plans, and reads new replies as they arrive. You can also copy a reply from any AI chat and use **Read Aloud: Read Clipboard**.
+
+**Does it work on a Mac or Linux?**
+Not yet. It is made and tested for Windows only.
 
 ## Privacy
 
